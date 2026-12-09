@@ -1,0 +1,16 @@
+{
+  "name": "chirninov-family-tree",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Семейный сайт и родословная Чирниновых — Бодонгууд",
+  "scripts": {
+    "start": "node --env-file=.env server.js",
+    "build": "node -e \"console.log('Netlify static files and Functions are ready')\""
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
