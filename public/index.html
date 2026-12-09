@@ -9,7 +9,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <style>
     :root {
       --ink: #202b25;
@@ -426,7 +425,6 @@
   </div></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script>
     let tree = null;
     let isAdmin = false;
@@ -445,7 +443,7 @@
     function showTab(tab) {
       document.querySelectorAll('.nav [data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
       document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('active',p.id===`pane-${tab}`));
-      if (tab==='map') setTimeout(initMap,80);
+      if (tab==='map') initMap();
       if (tab==='cards') renderCards();
       if (tab==='table') renderTable();
       window.scrollTo({top:0,behavior:'smooth'});
@@ -454,30 +452,54 @@
     document.querySelectorAll('.nav [data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 
     async function api(url, options={}) {
-      const opts={credentials:'same-origin', ...options, headers:{...(options.headers||{})}};
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 15000);
+      const opts={credentials:'same-origin', ...options, signal:options.signal || controller.signal, headers:{...(options.headers||{})}};
       if (options.body && !opts.headers['Content-Type']) opts.headers['Content-Type']='application/json';
-      const response=await fetch(url,opts);
-      const type=response.headers.get('content-type')||'';
-      const data=type.includes('application/json') ? await response.json() : null;
-      if (!response.ok) throw new Error(data?.error || `Ошибка ${response.status}`);
-      return data;
+      try {
+        const response=await fetch(url,opts);
+        const type=response.headers.get('content-type')||'';
+        const data=type.includes('application/json') ? await response.json() : null;
+        if (!response.ok) throw new Error(data?.error || `Ошибка ${response.status}`);
+        return data;
+      } catch (error) {
+        if (error?.name === 'AbortError') throw new Error('Сервер не ответил за 15 секунд. Проверьте соединение и попробуйте ещё раз.');
+        throw error;
+      } finally {
+        window.clearTimeout(timeoutId);
+      }
     }
     async function saveTree() {
       try { await api('/api/tree',{method:'PUT',body:JSON.stringify(tree)}); renderAll(); toast('Изменения сохранены'); return true; }
       catch(e) { toast(e.message); return false; }
     }
     async function loadData() {
+      const view = $('tree-view');
+      view.innerHTML = '<div class="loading">Загружаем семейное древо…</div>';
       try {
+        // The family tree is the primary content. Render it as soon as its API responds;
+        // an optional session-check failure must never leave the whole page loading.
         tree = await api('/api/tree');
-        const session = await api('/api/session');
-        isAdmin = !!session.authenticated;
-        document.body.classList.toggle('admin-mode',isAdmin);
+        if (!tree || !Array.isArray(tree.people) || !Array.isArray(tree.families)) {
+          throw new Error('Сервер вернул данные древа в неожиданном формате.');
+        }
         renderAll();
+        try {
+          const session = await api('/api/session');
+          isAdmin = !!session?.authenticated;
+        } catch (sessionError) {
+          isAdmin = false;
+          console.warn('Не удалось проверить сессию администратора:', sessionError);
+        }
+        document.body.classList.toggle('admin-mode',isAdmin);
+        if (isAdmin) renderAll();
       } catch(e) {
-        $('tree-view').innerHTML = `<div class="empty-state"><div class="symbol">Ч</div><h3>Семейный архив готовится к запуску</h3><p>Проверьте, что Netlify Functions опубликованы и в настройках проекта заданы переменные ADMIN_PASSWORD и SESSION_SECRET.</p></div>`;
+        console.error('Не удалось загрузить семейное древо:', e);
+        view.innerHTML = `<div class="empty-state"><div class="symbol">Ч</div><h3>Не удалось загрузить семейное древо</h3><p>${esc(e.message || 'Ошибка соединения с сервером.')}</p><button class="btn primary" style="margin-top:14px" onclick="loadFamilyTree()">Повторить загрузку</button></div>`;
         $('stat-people').textContent='—';
       }
     }
+    window.loadFamilyTree = loadData;
 
     function depthOf(id, memo={}, visiting=new Set()) {
       if (memo[id] !== undefined) return memo[id];
@@ -658,12 +680,44 @@
       if(await saveTree()) { $('place-form').reset(); renderLocations(); }
     });
 
-    function initMap() {
-      if(familyMap) return;
-      if(!window.L) { $('family-map').innerHTML='<div style="padding:30px;color:#687469;font-size:12px">Карта не загрузилась. Проверьте подключение к интернету; список подтверждённых мест доступен справа.</div>'; return; }
-      familyMap=L.map('family-map',{scrollWheelZoom:false}).setView([53.0,108.0],5);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap'}).addTo(familyMap);
-      renderLocations();
+    let leafletPromise = null;
+    function ensureLeaflet() {
+      if (window.L) return Promise.resolve(window.L);
+      if (leafletPromise) return leafletPromise;
+      leafletPromise = new Promise((resolve, reject) => {
+        if (!document.querySelector('link[data-leaflet-css]')) {
+          const css = document.createElement('link');
+          css.rel = 'stylesheet';
+          css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+          css.integrity = 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
+          css.crossOrigin = 'anonymous';
+          css.dataset.leafletCss = 'true';
+          document.head.appendChild(css);
+        }
+        const script = document.createElement('script');
+        script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+        script.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
+        script.crossOrigin = 'anonymous';
+        script.async = true;
+        script.onload = () => window.L ? resolve(window.L) : reject(new Error('Библиотека карты не инициализировалась.'));
+        script.onerror = () => reject(new Error('Не удалось загрузить библиотеку карты. Проверьте подключение к интернету.'));
+        document.head.appendChild(script);
+      }).catch(error => { leafletPromise = null; throw error; });
+      return leafletPromise;
+    }
+    async function initMap() {
+      const mapElement = $('family-map');
+      if (familyMap) { window.setTimeout(() => familyMap.invalidateSize(), 100); return; }
+      mapElement.innerHTML = '<div style="padding:30px;color:#687469;font-size:12px">Загружаем карту…</div>';
+      try {
+        await ensureLeaflet();
+        mapElement.innerHTML = '';
+        familyMap=L.map('family-map',{scrollWheelZoom:false}).setView([53.0,108.0],5);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap'}).addTo(familyMap);
+        renderLocations();
+      } catch (error) {
+        mapElement.innerHTML=`<div style="padding:30px;color:#687469;font-size:12px">${esc(error.message || 'Карта временно недоступна. Список подтверждённых мест доступен справа.')}</div>`;
+      }
     }
     function downloadCsv() {
       const headers=['Человек','Дата рождения','Дата смерти','Возраст','Год по лунному календарю','Род','Место рождения','Родители','Супруг(а)'];
