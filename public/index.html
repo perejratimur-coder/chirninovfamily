@@ -1,4 +1,448 @@
-<script>
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183c32">
+  <meta name="description" content="Семейный архив Чирниновых — род Бодонгууд. Родословное древо, семейные истории и память поколений.">
+  <title>Чирниновы · Бодонгууд — семейное древо</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #202b25;
+      --muted: #6f786f;
+      --paper: #f7f5ef;
+      --paper-2: #fffefa;
+      --line: #e7e4d8;
+      --green: #214b3c;
+      --green-2: #2e6650;
+      --green-soft: #edf3ed;
+      --gold: #bd9852;
+      --gold-soft: #f7f0df;
+      --red: #985b58;
+      --shadow: 0 16px 50px rgba(37, 49, 39, .07);
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font-family: 'DM Sans', sans-serif; font-size: 15px; line-height: 1.55; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    a { color: var(--green-2); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .shell { max-width: 1440px; margin: 0 auto; padding: 0 42px; }
+    .topbar { position: sticky; top: 0; z-index: 20; background: rgba(247,245,239,.92); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(220,218,206,.8); }
+    .topbar-inner { height: 82px; display: flex; align-items: center; gap: 30px; }
+    .brand { display: flex; align-items: center; gap: 13px; min-width: 245px; color: var(--ink); text-decoration: none !important; }
+    .brand-mark { width: 43px; height: 43px; display: grid; place-items: center; border: 1px solid #c9b276; border-radius: 50%; color: var(--gold); font: 700 22px 'Playfair Display', serif; background: #fffdf6; box-shadow: inset 0 0 0 4px #f7f0df; }
+    .brand-title { font: 700 17px 'Manrope', sans-serif; letter-spacing: .12em; }
+    .brand-sub { display: block; color: var(--muted); font-size: 10px; letter-spacing: .18em; margin-top: 1px; text-transform: uppercase; }
+    .nav { display: flex; align-items: center; gap: 4px; flex: 1; overflow-x: auto; scrollbar-width: none; }
+    .nav::-webkit-scrollbar { display: none; }
+    .nav button { flex: 0 0 auto; border: 0; background: transparent; padding: 10px 12px; color: #69736b; border-radius: 999px; font-size: 12px; font-weight: 600; transition: .2s; }
+    .nav button:hover { color: var(--green); background: #eef1e9; }
+    .nav button.active { background: var(--green); color: white; }
+    .admin-btn { white-space: nowrap; border: 1px solid #d6d1c2; background: var(--paper-2); color: var(--green); padding: 10px 15px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .admin-btn:hover { border-color: var(--green); }
+    .hero { position: relative; overflow: hidden; min-height: 430px; margin: 28px 0 34px; padding: 68px 72px; border-radius: 30px; color: #f8f6ed; background: radial-gradient(circle at 82% 23%, rgba(189,152,82,.22), transparent 25%), radial-gradient(circle at 96% 90%, rgba(82,120,91,.38), transparent 30%), linear-gradient(118deg, #16382f 0%, #214b3c 58%, #315c46 100%); box-shadow: 0 24px 70px rgba(21,54,43,.16); }
+    .hero:before, .hero:after { content: ''; position: absolute; pointer-events: none; border: 1px solid rgba(216,190,126,.25); border-radius: 50%; width: 440px; height: 440px; right: -85px; top: -225px; }
+    .hero:after { width: 590px; height: 590px; right: -150px; top: -280px; border-color: rgba(216,190,126,.13); }
+    .hero-content { position: relative; z-index: 1; max-width: 680px; }
+    .eyebrow { font-size: 10px; letter-spacing: .26em; text-transform: uppercase; color: #d7bd81; font-weight: 700; }
+    .hero h1 { margin: 17px 0 16px; max-width: 700px; font: 600 clamp(38px, 5vw, 66px)/1.08 'Playfair Display', serif; letter-spacing: -.025em; }
+    .hero p { color: rgba(248,246,237,.78); max-width: 610px; margin: 0; font-size: 16px; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 31px; }
+    .hero-meta span { border: 1px solid rgba(230,216,179,.27); background: rgba(255,255,255,.07); border-radius: 999px; padding: 8px 13px; font-size: 11px; color: #eee7d6; }
+    .hero-seal { position: absolute; right: 9%; bottom: -34px; width: 310px; height: 310px; opacity: .8; border: 1px solid rgba(220,190,123,.25); border-radius: 50%; display: grid; place-items: center; }
+    .hero-seal:before { content: ''; width: 244px; height: 244px; border: 1px dashed rgba(220,190,123,.45); border-radius: 50%; }
+    .hero-seal span { position: absolute; font: 500 92px 'Playfair Display', serif; color: rgba(221,190,120,.5); }
+    .quick-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 38px; }
+    .quick-card { display: flex; gap: 15px; align-items: center; padding: 19px 21px; border: 1px solid var(--line); background: var(--paper-2); border-radius: 18px; box-shadow: 0 7px 22px rgba(35,47,37,.025); }
+    .quick-icon { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; background: var(--green-soft); color: var(--green); font-size: 18px; }
+    .quick-card strong { display: block; font: 700 21px 'Manrope', sans-serif; }
+    .quick-card small { color: var(--muted); font-size: 11px; }
+    .pane { display: none; padding-bottom: 76px; }
+    .pane.active { display: block; animation: appear .28s ease; }
+    @keyframes appear { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin: 20px 0 25px; }
+    .section-kicker { color: var(--gold); text-transform: uppercase; letter-spacing: .2em; font-size: 10px; font-weight: 700; }
+    h2 { font: 600 34px/1.2 'Playfair Display', serif; letter-spacing: -.02em; margin: 5px 0 8px; }
+    .section-head p { color: var(--muted); margin: 0; max-width: 660px; font-size: 13px; }
+    .head-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+    .btn { border: 1px solid #d8d5c9; border-radius: 999px; padding: 10px 15px; color: var(--green); background: var(--paper-2); font-size: 12px; font-weight: 700; transition: .2s; }
+    .btn:hover { border-color: var(--green); transform: translateY(-1px); }
+    .btn.primary { color: white; border-color: var(--green); background: var(--green); }
+    .btn.primary:hover { background: #173c30; }
+    .btn.gold { color: #735a2d; background: var(--gold-soft); border-color: #e7d8b6; }
+    .btn.danger { color: #884947; border-color: #e3c9c6; background: #fff8f6; }
+    .searchbar { display: flex; align-items: center; gap: 10px; padding: 9px 14px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 999px; min-width: 250px; }
+    .searchbar span { color: var(--gold); }
+    .searchbar input { min-width: 0; border: 0; outline: 0; background: transparent; width: 100%; color: var(--ink); font-size: 12px; }
+    .tree-note { padding: 14px 18px; margin-bottom: 22px; background: #f0f3eb; border: 1px solid #e1e9dd; border-radius: 14px; color: #536457; font-size: 12px; }
+    .tree-generation { margin: 26px 0 39px; }
+    .generation-label { display: flex; gap: 12px; align-items: center; color: #8a8b7b; font-size: 10px; text-transform: uppercase; letter-spacing: .2em; margin-bottom: 14px; }
+    .generation-label:after { content: ''; height: 1px; background: var(--line); flex: 1; }
+    .family-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(320px,1fr)); gap: 18px; align-items: start; }
+    .family-unit { position: relative; background: var(--paper-2); border: 1px solid var(--line); border-radius: 19px; padding: 16px 17px 17px; box-shadow: 0 7px 22px rgba(35,47,37,.035); }
+    .family-title { color: #a08a5c; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; margin-bottom: 12px; }
+    .family-partners { display: flex; align-items: stretch; justify-content: center; gap: 10px; position: relative; padding-bottom: 17px; }
+    .family-partners:after { content: ''; position: absolute; bottom: 8px; left: 20%; right: 20%; height: 1px; background: #d7c59d; }
+    .person-node { flex: 1; min-width: 0; max-width: 220px; text-align: left; border: 1px solid #e5e6da; border-radius: 13px; background: #fff; padding: 11px 12px; display: flex; gap: 10px; align-items: center; color: var(--ink); transition: .2s; }
+    .person-node:hover { border-color: #b6c4b4; box-shadow: 0 5px 16px rgba(36,69,50,.08); transform: translateY(-2px); }
+    .person-node .avatar { flex: 0 0 33px; width: 33px; height: 33px; display: grid; place-items: center; background: #eef3eb; border-radius: 50%; color: var(--green); font: 700 11px 'Manrope', sans-serif; }
+    .person-node .name { font-size: 12px; line-height: 1.3; font-weight: 700; overflow-wrap: anywhere; }
+    .person-node .meta { display: block; color: #90978e; font-size: 10px; margin-top: 3px; font-weight: 400; }
+    .union-mark { align-self: center; color: #c1a66b; font-size: 15px; padding: 0 1px; }
+    .children-area { border-top: 1px solid #e3e3d8; padding-top: 14px; position: relative; }
+    .children-area:before { content: ''; position: absolute; top: -9px; left: 50%; height: 9px; border-left: 1px solid #d7c59d; }
+    .children-label { text-align: center; color: #9a9b8d; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 10px; }
+    .children-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .child-node { flex: 0 1 155px; max-width: 185px; }
+    .child-node .person-node { min-height: 56px; padding: 8px 9px; }
+    .child-node .avatar { width: 28px; height: 28px; flex-basis: 28px; font-size: 9px; }
+    .empty-children { color: #a2a69b; font-size: 11px; text-align: center; padding: 8px; }
+    .people-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+    .profile-card { border: 1px solid var(--line); border-radius: 18px; background: var(--paper-2); padding: 18px; transition: .2s; }
+    .profile-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+    .profile-top { display: flex; align-items: center; gap: 12px; margin-bottom: 13px; }
+    .profile-avatar { width: 44px; height: 44px; display: grid; place-items: center; background: var(--green-soft); border-radius: 14px; color: var(--green); font: 700 14px 'Manrope',sans-serif; }
+    .profile-card h3 { margin: 0; font: 700 13px 'Manrope',sans-serif; }
+    .profile-card .tag { color: #9a8554; font-size: 10px; margin-top: 3px; }
+    .profile-details { border-top: 1px solid #efeee7; padding-top: 12px; color: var(--muted); font-size: 11px; display: grid; gap: 5px; }
+    .profile-details span strong { color: #535d54; font-weight: 600; }
+    .profile-card .card-actions { display: flex; justify-content: space-between; margin-top: 14px; }
+    .text-button { border: 0; background: transparent; padding: 4px 0; color: var(--green-2); font-size: 11px; font-weight: 700; }
+    .table-wrap { background: var(--paper-2); border: 1px solid var(--line); border-radius: 18px; overflow: auto; box-shadow: 0 8px 25px rgba(35,47,37,.03); }
+    table { border-collapse: collapse; width: 100%; min-width: 1120px; font-size: 12px; }
+    th { text-align: left; padding: 15px 13px; background: #f1f1e9; color: #657165; text-transform: uppercase; letter-spacing: .08em; font-size: 9px; position: sticky; top: 0; }
+    td { padding: 13px; border-top: 1px solid #eeede6; color: #535e55; white-space: nowrap; }
+    tr:hover td { background: #fbfbf6; }
+    td:first-child { color: var(--ink); font-weight: 700; }
+    td .cell-edit { background: transparent; border: 0; border-bottom: 1px dashed transparent; color: inherit; padding: 2px 3px; min-width: 55px; text-align: left; }
+    body.admin-mode td .cell-edit { border-bottom-color: #c9d2c4; cursor: text; }
+    td .cell-edit:hover { border-bottom-color: #9cae9a; }
+    td .cell-edit:focus { outline: none; border-bottom-color: var(--green); background: #f3f7f0; }
+    .blank { color: #a8aca2 !important; font-style: italic; }
+    .pill { display: inline-flex; align-items: center; padding: 5px 9px; border-radius: 999px; background: var(--green-soft); color: #58715b; font-size: 10px; }
+    .table-footer { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-top: 13px; color: var(--muted); font-size: 11px; }
+    .map-layout { display: grid; grid-template-columns: 1.6fr .8fr; gap: 18px; }
+    #family-map { min-height: 470px; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; background: #e8eee6; }
+    .map-side { border: 1px solid var(--line); background: var(--paper-2); border-radius: 20px; padding: 22px; }
+    .map-side h3 { margin: 0 0 6px; font: 600 22px 'Playfair Display',serif; }
+    .map-side p { color: var(--muted); font-size: 12px; }
+    .location-list { display: grid; gap: 9px; margin-top: 18px; }
+    .location-item { border-top: 1px solid #eeede6; padding-top: 10px; font-size: 12px; }
+    .location-item strong { display: block; color: var(--ink); }
+    .location-item small { color: var(--muted); }
+    .book-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 17px; }
+    .book-card { background: var(--paper-2); border: 1px solid var(--line); border-radius: 19px; padding: 23px; min-height: 220px; display: flex; flex-direction: column; }
+    .book-number { color: var(--gold); font: 600 28px 'Playfair Display',serif; }
+    .book-card h3 { font: 600 20px 'Playfair Display',serif; margin: 8px 0; }
+    .book-card p { color: var(--muted); font-size: 12px; margin: 0 0 17px; }
+    .book-card a { margin-top: auto; font-size: 11px; font-weight: 700; }
+    .source-note { background: #f1efe6; border-left: 3px solid var(--gold); border-radius: 0 12px 12px 0; padding: 15px 17px; color: #62685f; font-size: 11px; margin-top: 18px; }
+    .variant-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-top: 14px; }
+    .variant { background: #f1f3eb; border-radius: 13px; padding: 13px 15px; }
+    .variant strong { display: block; font-size: 12px; }
+    .variant small { color: var(--muted); font-size: 10px; }
+    .story-list { display: grid; gap: 13px; }
+    .story-card { background: var(--paper-2); border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px; }
+    .story-card h3 { margin: 0 0 7px; font: 600 21px 'Playfair Display',serif; }
+    .story-card p { white-space: pre-wrap; color: var(--muted); font-size: 13px; margin: 0; }
+    .empty-state { text-align: center; border: 1px dashed #d9d8cb; border-radius: 18px; padding: 44px 20px; background: rgba(255,255,255,.35); }
+    .empty-state .symbol { font: 34px 'Playfair Display',serif; color: var(--gold); }
+    .empty-state h3 { margin: 7px 0; font: 600 20px 'Playfair Display',serif; }
+    .empty-state p { color: var(--muted); max-width: 480px; margin: 0 auto 15px; font-size: 12px; }
+    .faq-list { display: grid; gap: 9px; max-width: 900px; }
+    details { background: var(--paper-2); border: 1px solid var(--line); border-radius: 14px; padding: 0 17px; }
+    summary { cursor: pointer; list-style: none; padding: 15px 25px 15px 0; position: relative; font-size: 13px; font-weight: 700; }
+    summary::-webkit-details-marker { display:none; }
+    summary:after { content: '+'; position: absolute; right: 0; color: var(--gold); font-size: 18px; top: 11px; }
+    details[open] summary:after { content: '−'; }
+    details p { color: var(--muted); font-size: 12px; margin: 0 0 15px; max-width: 780px; }
+    .cta-band { display: flex; align-items: center; justify-content: space-between; gap: 20px; background: #eaf0e8; border: 1px solid #dfe8de; border-radius: 20px; padding: 22px 25px; margin-top: 25px; }
+    .cta-band h3 { margin: 0 0 3px; font: 600 21px 'Playfair Display',serif; }
+    .cta-band p { color: #69766b; font-size: 11px; margin: 0; }
+    footer { border-top: 1px solid var(--line); padding: 27px 0 38px; color: #8a8d83; font-size: 10px; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 20px; align-items: center; }
+    .footer-brand { color: var(--green); letter-spacing: .16em; font-weight: 700; }
+    .modal { border: 0; border-radius: 23px; padding: 0; width: min(660px, calc(100vw - 28px)); max-width: 660px; max-height: 90vh; box-shadow: 0 25px 90px rgba(16,35,25,.25); background: var(--paper-2); color: var(--ink); }
+    .modal::backdrop { background: rgba(19,31,24,.55); backdrop-filter: blur(4px); }
+    .modal-head { padding: 21px 24px 15px; border-bottom: 1px solid var(--line); display:flex; justify-content:space-between; align-items:center; }
+    .modal-head h3 { margin: 0; font: 600 24px 'Playfair Display',serif; }
+    .modal-body { padding: 22px 24px 25px; overflow: auto; max-height: calc(90vh - 73px); }
+    .close-x { border: 0; background: #f0f0e9; border-radius: 50%; width: 32px; height: 32px; font-size: 18px; color: #667064; }
+    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+    .field { display: grid; gap: 6px; margin-bottom: 13px; }
+    .field.full { grid-column: 1/-1; }
+    .field label { color: #697469; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .field input, .field select, .field textarea { border: 1px solid #dedfd4; border-radius: 11px; background: #fff; color: var(--ink); padding: 11px 12px; outline: none; width: 100%; font-size: 12px; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: #78937d; box-shadow: 0 0 0 3px rgba(71,112,81,.09); }
+    .field textarea { min-height: 95px; resize: vertical; }
+    .field-hint { color: #9a9f94; font-size: 10px; }
+    .form-actions { display:flex; gap: 9px; justify-content:flex-end; margin-top: 8px; flex-wrap:wrap; }
+    .notice { border-radius: 11px; padding: 10px 12px; font-size: 11px; margin: 0 0 14px; }
+    .notice.success { background: #edf5ec; color: #426a4b; }
+    .notice.error { background: #fbefed; color: #92504d; }
+    .admin-tabs { display:flex; gap: 5px; flex-wrap:wrap; margin-bottom:17px; }
+    .admin-tabs button { border:1px solid var(--line); border-radius:999px; padding:7px 11px; background:white; color:#687469; font-size:10px; font-weight:700; }
+    .admin-tabs button.active { background:var(--green); border-color:var(--green); color:white; }
+    .admin-pane { display:none; }
+    .admin-pane.active { display:block; }
+    .request-item { border:1px solid var(--line); border-radius:13px; padding:14px; margin-bottom:10px; }
+    .request-item h4 { margin:0 0 5px; font-size:13px; }
+    .request-item p { color:var(--muted); white-space:pre-wrap; font-size:11px; margin:6px 0; }
+    .request-meta { color:#92988e; font-size:9px; }
+    .request-actions { display:flex; gap:7px; margin-top:10px; }
+    .request-actions button { padding:6px 10px; border:1px solid var(--line); border-radius:999px; background:white; color:var(--green); font-size:10px; }
+    .request-actions button.reject { color:#95524e; }
+    .admin-status { display:flex; align-items:center; justify-content:space-between; background:#edf3eb; color:#4f6b52; border-radius:12px; padding:11px 13px; margin-bottom:15px; font-size:11px; }
+    .admin-status .dot { width:7px; height:7px; background:#62986b; border-radius:50%; display:inline-block; margin-right:6px; }
+    .hidden { display:none !important; }
+    .toast { position:fixed; z-index:100; bottom:22px; left:50%; transform:translateX(-50%) translateY(25px); opacity:0; pointer-events:none; padding:11px 17px; background:#233e31; color:#fff; border-radius:999px; font-size:11px; box-shadow:var(--shadow); transition:.25s; }
+    .toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+    .loading { color:var(--muted); padding:40px 10px; text-align:center; }
+    @media (max-width: 1100px) {
+      .shell { padding:0 25px; }
+      .topbar-inner { gap:15px; }
+      .brand { min-width:190px; }
+      .brand-title { font-size:14px; }
+      .nav button { padding:9px; font-size:11px; }
+      .hero { padding:55px 48px; }
+      .people-grid { grid-template-columns:repeat(3,1fr); }
+    }
+    @media (max-width: 760px) {
+      .shell { padding:0 16px; }
+      .topbar-inner { min-height:74px; height:auto; flex-wrap:wrap; padding:12px 0 8px; gap:9px; }
+      .brand { min-width:0; flex:1; }
+      .brand-mark { width:37px; height:37px; }
+      .admin-btn { padding:8px 11px; }
+      .nav { order:3; flex-basis:100%; }
+      .nav button { font-size:10px; padding:8px 10px; }
+      .hero { margin:17px 0 19px; min-height:365px; padding:42px 25px; border-radius:23px; }
+      .hero h1 { font-size:42px; }
+      .hero p { font-size:13px; }
+      .hero-seal { right:-100px; opacity:.35; }
+      .quick-row { grid-template-columns:repeat(2,1fr); gap:9px; margin-bottom:26px; }
+      .quick-card { padding:13px; gap:10px; }
+      .quick-card strong { font-size:17px; }
+      .quick-icon { width:34px; height:34px; }
+      .section-head { display:block; }
+      .head-actions { margin-top:15px; }
+      h2 { font-size:29px; }
+      .family-grid { grid-template-columns:1fr; }
+      .people-grid { grid-template-columns:repeat(2,1fr); gap:9px; }
+      .profile-card { padding:13px; }
+      .profile-avatar { width:37px; height:37px; }
+      .profile-card h3 { font-size:11px; }
+      .map-layout { grid-template-columns:1fr; }
+      #family-map { min-height:340px; }
+      .book-grid { grid-template-columns:1fr; }
+      .variant-grid { grid-template-columns:1fr 1fr; }
+      .cta-band { display:block; }
+      .cta-band .btn { margin-top:13px; }
+      .field-grid { grid-template-columns:1fr; }
+      .field.full { grid-column:auto; }
+      .modal-body { padding:17px; }
+      .modal-head { padding:17px; }
+      .footer-inner { display:block; }
+      .footer-inner span { display:block; margin-top:7px; }
+    }
+    @media (max-width: 390px) { .people-grid { grid-template-columns:1fr; } .hero h1 { font-size:36px; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#" aria-label="Чирниновы — главная" onclick="showTab('tree');return false">
+        <span class="brand-mark">Ч</span>
+        <span><span class="brand-title">ЧИРНИНОВЫ</span><span class="brand-sub">семейный архив · Бодонгууд</span></span>
+      </a>
+      <nav class="nav" aria-label="Разделы сайта">
+        <button data-tab="tree" class="active">Древо</button>
+        <button data-tab="cards">Карточки</button>
+        <button data-tab="table">Таблица</button>
+        <button data-tab="map">Карта рода</button>
+        <button data-tab="book">Книга рода</button>
+        <button data-tab="stories">Истории</button>
+        <button data-tab="faq">Вопросы · 15</button>
+      </nav>
+      <button class="admin-btn" id="admin-open">♙ Администратор</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div class="hero-content">
+        <div class="eyebrow">Угийн бичиг · семейная память</div>
+        <h1>История рода<br>начинается с нас.</h1>
+        <p>Семейное древо Чирниновых — Бодонгууд. Имена, родственные связи, воспоминания и документы, которые мы бережно передаём следующим поколениям.</p>
+        <div class="hero-meta"><span>Бурятская семья</span><span>Род Бодонгууд</span><span>Семейный архив</span></div>
+      </div>
+      <div class="hero-seal" aria-hidden="true"><span>Ч</span></div>
+    </section>
+
+    <section class="quick-row" aria-label="Сводка рода">
+      <div class="quick-card"><span class="quick-icon">♧</span><span><strong id="stat-people">—</strong><small>человек в древе</small></span></div>
+      <div class="quick-card"><span class="quick-icon">⌘</span><span><strong id="stat-generations">—</strong><small>семейных поколений</small></span></div>
+      <div class="quick-card"><span class="quick-icon">⌂</span><span><strong id="stat-places">—</strong><small>мест рода на карте</small></span></div>
+      <div class="quick-card"><span class="quick-icon">✧</span><span><strong>Бодонгууд</strong><small>родовая принадлежность</small></span></div>
+    </section>
+
+    <section class="pane active" id="pane-tree">
+      <div class="section-head">
+        <div><div class="section-kicker">Главная родословная</div><h2>Древо семьи</h2><p>Нажмите на карточку, чтобы открыть сведения о человеке. Пары и дети сгруппированы по семейным ветвям.</p></div>
+        <div class="head-actions"><button class="btn" onclick="openRequest('correction')">Предложить исправление</button><button class="btn primary" onclick="openAdmin()">＋ Добавить родню</button></div>
+      </div>
+      <div class="tree-note">Древо составлено по вашему изображению и сообщениям. Пустые даты, места и неподтверждённые сведения оставлены для семейного заполнения.</div>
+      <div id="tree-view" class="loading">Загружаем семейное древо…</div>
+    </section>
+
+    <section class="pane" id="pane-cards">
+      <div class="section-head">
+        <div><div class="section-kicker">Люди рода</div><h2>Семейные карточки</h2><p>Краткие профили всех внесённых родственников. Новые сведения можно предложить через форму.</p></div>
+        <div class="head-actions"><div class="searchbar"><span>⌕</span><input id="people-search" type="search" placeholder="Найти по имени, фамилии, месту…"></div><button class="btn" onclick="openRequest('add_person')">＋ Предложить человека</button></div>
+      </div>
+      <div id="people-grid" class="people-grid"></div>
+    </section>
+
+    <section class="pane" id="pane-table">
+      <div class="section-head">
+        <div><div class="section-kicker">Реестр семьи</div><h2>Таблица рода</h2><p>Поля с датами и местами оставлены открытыми для семейного архива. В режиме администратора ячейки можно редактировать прямо в таблице.</p></div>
+        <div class="head-actions"><div class="searchbar"><span>⌕</span><input id="table-search" type="search" placeholder="Поиск по таблице…"></div><button class="btn primary" onclick="downloadCsv()">↓ Скачать для Excel</button></div>
+      </div>
+      <div class="table-wrap"><table id="family-table"><thead><tr><th>Человек</th><th>Дата рождения</th><th>Дата смерти</th><th>Возраст</th><th>Год по лунному календарю</th><th>Род</th><th>Место рождения</th><th>Поздравить</th></tr></thead><tbody id="table-body"></tbody></table></div>
+      <div class="table-footer"><span id="table-count">Все люди древа</span><span>В админ-режиме нажмите на ячейку или ✎, чтобы открыть редактирование человека.</span></div>
+    </section>
+
+    <section class="pane" id="pane-map">
+      <div class="section-head"><div><div class="section-kicker">География семьи</div><h2>Карта рода</h2><p>Места рождения, проживания, переселения и семейной памяти. Географические точки добавляются только после подтверждения родными.</p></div><div class="head-actions"><button class="btn" onclick="openRequest('place')">Предложить место</button></div></div>
+      <div class="map-layout"><div id="family-map"></div><aside class="map-side"><div class="section-kicker">Атлас семьи</div><h3>Где жили наши родные</h3><p>Сейчас на карте нет подтверждённых семейных адресов. Карта показывает общий ориентир по региону, а не утверждает, что конкретная ветвь жила именно в этой точке.</p><div class="location-list" id="location-list"></div><div class="source-note">Добавьте село, улус, район или город и, по возможности, координаты. Адреса ныне живущих родственников лучше не публиковать без их согласия.</div></aside></div>
+    </section>
+
+    <section class="pane" id="pane-book">
+      <div class="section-head"><div><div class="section-kicker">Родовая библиотека</div><h2>Книга Бодонгудов</h2><p>Исторические заметки и материалы о бурятской традиции родословия. Источники отделены от семейных сведений.</p></div><div class="head-actions"><button class="btn" onclick="openRequest('story')">Добавить семейное предание</button></div></div>
+      <div class="book-grid">
+        <article class="book-card"><div class="book-number">01</div><h3>Бодонгууд в истории хори-бурят</h3><p>Бодонгууд называют среди одиннадцати традиционных родов хори-бурят. Научные и справочные публикации описывают родовые предания и отмечают, что отдельные версии происхождения нуждаются в сопоставлении.</p><a href="https://onomastics.ru/content/2022-t-19-%E2%84%963-13" target="_blank" rel="noopener">Научная публикация о родовой генеалогии ↗</a></article>
+        <article class="book-card"><div class="book-number">02</div><h3>Предания и происхождение названия</h3><p>В литературе приводятся разные объяснения названия Бодонгууд. Одно из традиционных толкований связывает его со словом «бодонг»; существуют и другие исследовательские гипотезы. Ни одну версию не следует считать окончательно установленной без источников.</p><a href="https://www.academia.edu/11298767/Tomsk_Journal_of_Linguistics_and_Anthropology_Tomsk_TSPU_Press_1_7_2015" target="_blank" rel="noopener">Исследование по этнонимам ↗</a></article>
+        <article class="book-card"><div class="book-number">03</div><h3>Семейная летопись Чирниновых</h3><p>Здесь будут собираться рассказы старших, старые фотографии, письма, документы, рассказы о переездах и биографии членов семьи. Каждая история будет сопровождаться именем рассказчика и датой записи.</p><a href="#" onclick="showTab('stories');return false">Перейти к историям семьи ↗</a></article>
+      </div>
+      <div style="margin-top:30px"><div class="section-kicker">Бурятская культура</div><h2 style="font-size:27px">Традиции, которые стоит сохранить</h2>
+        <div class="book-grid">
+          <article class="book-card"><div class="book-number">04</div><h3>Угийн бичиг — родовая память</h3><p>Записывайте имена поколений, родственные связи и рассказы старших. В каждой семейной записи полезно сохранять, кто рассказал историю и откуда известен факт.</p><a href="https://onomastics.ru/content/2022-t-19-%E2%84%963-13" target="_blank" rel="noopener">Исследование родовой памяти ↗</a></article>
+          <article class="book-card"><div class="book-number">05</div><h3>Язык, имена и письменность</h3><p>В семейном архиве можно хранить русскую и бурятскую формы имени, варианты произношения и оригинальное написание из старых документов. Необычные формы стоит сохранять, а не исправлять автоматически.</p><a href="https://altanug.space/" target="_blank" rel="noopener">АЛТАН УГ · материалы о языке и именах ↗</a></article>
+          <article class="book-card"><div class="book-number">06</div><h3>Родовые встречи и обычаи</h3><p>Добавляйте семейные встречи, рассказы об улусе, обоо, тайлаганы, памятные даты и традиции вашей ветви. Для каждой заметки укажите место, дату и рассказчика.</p><a href="#" onclick="showTab('stories');return false">Сохранить семейное событие ↗</a></article>
+        </div>
+      </div>
+      <div class="source-note"><strong>Важно:</strong> принадлежность семьи Чирниновых к Бодонгууд внесена по вашему сообщению. Найденные исторические публикации дают общий контекст рода, но не подтверждают конкретную цепочку предков вашей семьи. Полезные дополнительные материалы: <a href="https://buryaad-oron.ru/роды/bodongud" target="_blank" rel="noopener">справка о роде Бодонгуд</a>, <a href="https://gtrkchita.ru/news/vesti-chita-utro153/v-aginskom-muzee-im-g-tsybikova-otkroetsia-vystavka-posviashchionnaia-rodu-bodonguud-praroditeliu-buriatskogo-naroda8897/" target="_blank" rel="noopener">публикация о выставке в Агинском музее</a>, <a href="https://edbl.ru/b/bodonguud/" target="_blank" rel="noopener">словарная статья «Бодонгууд»</a>.</div>
+      <div style="margin-top:30px"><div class="section-kicker">Имена и варианты написания</div><h2 style="font-size:27px">Как менялись записи имён</h2><p style="color:var(--muted);font-size:12px;max-width:720px">В метрических, архивных и семейных записях одно имя может встречаться в разных формах. Вариант написания полезно сохранять в карточке, но не объединять людей автоматически без подтверждения.</p>
+        <div class="variant-grid"><div class="variant"><strong>Баир · Баяр</strong><small>варианты записи имени</small></div><div class="variant"><strong>Чимит · Шимит · Чимэд</strong><small>варианты, встречающиеся в публикациях</small></div><div class="variant"><strong>Базар · Бадзар</strong><small>варианты записи имени</small></div></div>
+      </div>
+      <div style="margin-top:30px"><div class="section-kicker">Как пополнять библиотеку</div><h2 style="font-size:27px">Документы и устные свидетельства</h2><p style="color:var(--muted);font-size:13px;max-width:850px">Для проверки дат и родственных связей полезно сохранять фотографии документов, подписи на обороте снимков, метрические записи, похозяйственные книги, письма и аудиорассказы старших. У каждой записи отмечайте, кто сообщил сведения, когда и на основании чего.</p><a class="btn" href="https://altanug.space/" target="_blank" rel="noopener">Открыть Altan Ug как справочный ориентир ↗</a></div>
+    </section>
+
+    <section class="pane" id="pane-stories">
+      <div class="section-head"><div><div class="section-kicker">Память поколений</div><h2>Истории и события семьи</h2><p>Воспоминания, семейные традиции, фотографии, праздники, встречи и важные даты рода.</p></div><div class="head-actions"><button class="btn primary" onclick="openRequest('story')">＋ Поделиться историей</button></div></div>
+      <div id="stories-list" class="story-list"></div>
+      <div class="cta-band"><div><h3>Сохраните то, что помните</h3><p>Даже короткий рассказ о бабушке, дедушке или родном улусе станет частью общей семейной летописи.</p></div><button class="btn primary" onclick="openRequest('story')">Рассказать историю</button></div>
+    </section>
+
+    <section class="pane" id="pane-faq">
+      <div class="section-head"><div><div class="section-kicker">Помощь посетителю</div><h2>Частые вопросы по древу</h2><p>15 ответов о просмотре, дополнении, точности и сохранении семейных сведений.</p></div></div>
+      <div class="faq-list" id="faq-list">
+        <details><summary>1. Кто может просматривать родословную?</summary><p>В демонстрационной версии древо открыто посетителям по ссылке. Перед публикацией реального семейного сайта стоит отдельно решить, какие сведения о ныне живущих родственниках должны быть закрыты.</p></details>
+        <details><summary>2. Кто может редактировать семейное древо?</summary><p>Изменять основное древо может администратор после входа. Сейчас доступ администратора защищён паролем, заданным на сервере в файле .env.</p></details>
+        <details><summary>3. Как добавить нового родственника?</summary><p>Нажмите «Предложить человека» или отправьте заявку. Администратор проверит сведения и внесёт человека в нужную семейную ветвь.</p></details>
+        <details><summary>4. Как исправить ошибку в имени?</summary><p>Отправьте заявку с правильным написанием и, по возможности, укажите, откуда известно исправление: семейный документ, свидетельство родственника или архив.</p></details>
+        <details><summary>5. Почему у некоторых людей нет дат?</summary><p>Даты не были указаны в исходных материалах. Они специально оставлены пустыми, чтобы не создавать ложные сведения.</p></details>
+        <details><summary>6. Как подтвердить родственную связь?</summary><p>Лучше указать источник: воспоминание старшего родственника, свидетельство о рождении или браке, метрическую запись, семейную фотографию с подписью.</p></details>
+        <details><summary>7. Что означает «Бодонгууд»?</summary><p>Бодонгууд — один из родов, упоминаемых в контексте хори-бурят. В библиотеке собраны ссылки на научные и справочные материалы; конкретное происхождение семейной ветви Чирниновых нужно подтверждать отдельно.</p></details>
+        <details><summary>8. Можно ли добавить бурятское написание имени?</summary><p>Да. Отправьте бурятскую форму имени и укажите алфавит или источник написания. В карточке можно хранить несколько вариантов имени.</p></details>
+        <details><summary>9. Почему одно имя встречается по-разному?</summary><p>На запись влияют язык, алфавит, произношение, особенности документов и транслитерация. Сходство имён само по себе ещё не доказывает, что речь идёт об одном человеке.</p></details>
+        <details><summary>10. Можно ли внести фотографию или документ?</summary><p>В этой версии можно отправить заявку и описать материал. Для следующего этапа разработки стоит добавить защищённое хранилище файлов с согласием владельцев фотографий и документов.</p></details>
+        <details><summary>11. Что такое год по лунному календарю?</summary><p>Это отдельное поле для семейной записи. Его можно заполнить вручную после проверки соответствующего года и календарной традиции; сайт не угадывает его автоматически.</p></details>
+        <details><summary>12. Как работает карта рода?</summary><p>На ней будут отображаться только места, добавленные администратором и подтверждённые семьёй. Пока таких точек нет, карта показывает общий региональный обзор, а не место происхождения рода.</p></details>
+        <details><summary>13. Можно ли добавить родственника, если известна только часть имени?</summary><p>Да. В заявке укажите всё, что известно: имя, прозвище, примерные годы, место проживания и имена близких. Неполные сведения будут помечены как требующие проверки.</p></details>
+        <details><summary>14. Как скачать таблицу для Excel?</summary><p>Откройте раздел «Таблица» и нажмите «Скачать для Excel». Файл CSV открывается в Excel и других табличных редакторах.</p></details>
+        <details><summary>15. Как сохранить приватность семьи?</summary><p>Не публикуйте телефоны, точные адреса, документы и даты рождения живущих людей без их согласия. Для публичной версии желательно предусмотреть закрытый доступ к чувствительным сведениям.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="shell footer-inner"><div><span class="footer-brand">ЧИРНИНОВЫ · БОДОНГУУД</span><span>Семейная память — наследие поколений.</span></div><span>Семейный архив. Сведения уточняются родственниками.</span></div></footer>
+
+  <dialog class="modal" id="person-modal"><div class="modal-head"><h3 id="person-modal-title">Карточка человека</h3><button class="close-x" onclick="closeDialog('person-modal')">×</button></div><div class="modal-body" id="person-modal-body"></div></dialog>
+
+  <dialog class="modal" id="request-modal"><div class="modal-head"><h3 id="request-title">Предложить сведения</h3><button class="close-x" onclick="closeDialog('request-modal')">×</button></div><div class="modal-body">
+    <div id="request-message"></div>
+    <form id="request-form">
+      <div class="field-grid">
+        <div class="field"><label for="req-type">Тип обращения</label><select id="req-type" name="type"><option value="correction">Исправление в древе</option><option value="add_person">Добавить родственника</option><option value="place">Место рода</option><option value="story">Семейная история</option><option value="other">Другое</option></select></div>
+        <div class="field"><label for="req-person">Имя человека / тема</label><input id="req-person" name="personName" placeholder="Например, Батор Чирнинов"></div>
+        <div class="field"><label for="req-sender">Как к вам обращаться</label><input id="req-sender" name="sender" placeholder="Ваше имя"></div>
+        <div class="field"><label for="req-contact">Контакт для ответа</label><input id="req-contact" name="contact" placeholder="Телефон, email или мессенджер"></div>
+        <div class="field full"><label for="req-text">Подробности</label><textarea id="req-text" name="text" required placeholder="Что нужно добавить или исправить? Укажите источник сведений, если он есть."></textarea></div>
+        <div class="field hidden"><label>Ваш сайт</label><input name="website" tabindex="-1" autocomplete="off"></div>
+      </div>
+      <div class="form-actions"><button type="button" class="btn" onclick="closeDialog('request-modal')">Отмена</button><button class="btn primary" type="submit">Отправить заявку</button></div>
+    </form>
+  </div></dialog>
+
+  <dialog class="modal" id="admin-modal"><div class="modal-head"><h3>Панель администратора</h3><button class="close-x" onclick="closeDialog('admin-modal')">×</button></div><div class="modal-body" id="admin-modal-body">
+    <div id="admin-login-view"><p style="color:var(--muted);font-size:12px;margin-top:0">Вход доступен владельцу семейного архива. Посетители могут только просматривать древо и отправлять заявки.</p><div id="login-message"></div><form id="login-form"><div class="field"><label for="admin-password">Пароль администратора</label><input id="admin-password" name="password" type="password" autocomplete="current-password" required></div><div class="form-actions"><button class="btn primary" type="submit">Войти</button></div></form></div>
+    <div id="admin-dashboard" class="hidden">
+      <div class="admin-status"><span><i class="dot"></i> Вы вошли как администратор</span><button class="text-button" onclick="logoutAdmin()">Выйти</button></div>
+      <div class="admin-tabs"><button class="active" data-admin-tab="people">Люди</button><button data-admin-tab="requests">Заявки <span id="pending-count"></span></button><button data-admin-tab="places">Карта рода</button><button data-admin-tab="backup">Резервная копия</button></div>
+      <div class="admin-pane active" id="admin-pane-people">
+        <p style="font-size:11px;color:var(--muted);margin:0 0 15px">Добавляйте человека в семейную ветвь или создавайте пару. Изменения сохраняются в общей базе сайта.</p>
+        <form id="person-form">
+          <input type="hidden" id="edit-person-id">
+          <div class="field-grid">
+            <div class="field full"><label for="person-name">Полное имя</label><input id="person-name" required placeholder="Имя Фамилия"></div>
+            <div class="field"><label for="person-gender">Пол</label><select id="person-gender"><option value="">Не указан</option><option value="m">Мужской</option><option value="f">Женский</option></select></div>
+            <div class="field"><label for="person-clan">Род</label><input id="person-clan" placeholder="Бодонгууд"></div>
+            <div class="field"><label for="person-relation">Как добавить</label><select id="person-relation"><option value="child">Ребёнком в существующую семью</option><option value="partner">Супругом / супругой к человеку</option><option value="root">Отдельной карточкой без связи</option></select></div>
+            <div class="field" id="family-field"><label for="person-family">Семья / родители</label><select id="person-family"></select></div>
+            <div class="field hidden" id="partner-field"><label for="person-partner">К кому присоединить</label><select id="person-partner"></select></div>
+            <div class="field"><label for="person-birth">Дата рождения</label><input id="person-birth" type="date"></div>
+            <div class="field"><label for="person-death">Дата смерти</label><input id="person-death" type="date"></div>
+            <div class="field"><label for="person-lunar">Год по лунному календарю</label><input id="person-lunar" placeholder="Например, год Дракона"></div>
+            <div class="field"><label for="person-place">Место рождения</label><input id="person-place" placeholder="Улус, село, район"></div>
+            <div class="field full"><label for="person-notes">Заметки / источник</label><textarea id="person-notes" placeholder="Кто сообщил сведения, документ, семейное предание…"></textarea></div>
+          </div>
+          <div class="form-actions"><button type="button" class="btn" id="person-form-reset">Очистить</button><button type="submit" class="btn primary" id="person-save">Сохранить человека</button></div>
+        </form>
+      </div>
+      <div class="admin-pane" id="admin-pane-requests"><div id="requests-list"></div></div>
+      <div class="admin-pane" id="admin-pane-places">
+        <p style="font-size:11px;color:var(--muted)">Добавляйте только известные семье места. Координаты можно скопировать из OpenStreetMap или другого картографического сервиса.</p>
+        <form id="place-form"><div class="field-grid"><div class="field"><label for="place-name">Название места</label><input id="place-name" required placeholder="Село / улус / город"></div><div class="field"><label for="place-type">Тип</label><select id="place-type"><option>Место рождения</option><option>Место проживания</option><option>Переселение</option><option>Семейное событие</option><option>Архив / документ</option></select></div><div class="field"><label for="place-lat">Широта</label><input id="place-lat" type="number" step="any" placeholder="Например, 52.28"></div><div class="field"><label for="place-lng">Долгота</label><input id="place-lng" type="number" step="any" placeholder="Например, 107.54"></div><div class="field full"><label for="place-notes">Комментарий / источник</label><textarea id="place-notes"></textarea></div></div><div class="form-actions"><button class="btn primary" type="submit">Добавить место</button></div></form>
+      </div>
+      <div class="admin-pane" id="admin-pane-backup"><div class="source-note">Рекомендуется регулярно сохранять резервную копию. В неё войдут древо и заявки родственников.</div><div style="margin-top:17px"><a class="btn primary" href="/api/backup">↓ Скачать резервную копию JSON</a></div></div>
+    </div>
+  </div></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+(function () {
+  var lastError = '';
+  function showFailure() {
+    if (window.__treeReady) return;
+    var view = document.getElementById('tree-view');
+    if (!view) return;
+    if ((view.textContent || '').indexOf('Загружаем семейное древо') === -1) return;
+    view.className = (view.className || '').replace(/\bloading\b/g, '').replace(/\s+/g, ' ');
+    view.innerHTML = '<div class="empty-state"><h3>Не удалось загрузить семейное древо</h3><p>' + (lastError ? 'Ошибка браузера: ' + lastError.replace(/[&<>"']/g, '') : 'Скрипт не запустился или сервер не ответил.') + '</p><button class="btn primary" onclick="location.reload()">Обновить страницу</button></div>';
+  }
+  window.addEventListener('error', function (event) {
+    if (event && event.message) lastError = String(event.message);
+    window.setTimeout(showFailure, 0);
+  });
+  window.setTimeout(showFailure, 20000);
+}());
+</script>
+  <script>
 (function () {
   'use strict';
 
@@ -7,22 +451,17 @@
   let familyMap = null;
   let mapMarkers = [];
   let currentAdminTab = 'people';
-
   const $ = (id) => document.getElementById(id);
 
   const esc = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, function (char) {
     return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char];
   });
-
   const initials = (name) => String(name || '').trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0) || '').join('').toUpperCase() || 'Ч';
-
   const personById = (id) => (tree && tree.people ? tree.people : []).find((person) => person.id === id);
-
   const personName = (id) => {
     const person = personById(id);
     return (person && person.name) || 'Неизвестный человек';
   };
-
   const dateText = (value) => value ? new Date(value + 'T00:00:00').toLocaleDateString('ru-RU') : '';
 
   function toast(message) {
@@ -34,24 +473,23 @@
     window.toastTimer = window.setTimeout(() => element.classList.remove('show'), 2800);
   }
 
+  // Исправлено: используется переданный id, а не строка 'id'.
+  // Есть резервный режим для браузеров без нативного <dialog>.
   function closeDialog(id) {
     const dialog = $(id);
     if (!dialog) return;
-
     if (typeof dialog.close === 'function' && dialog.open) {
       dialog.close();
     } else {
       dialog.removeAttribute('open');
       dialog.style.display = 'none';
     }
-
     document.body.classList.remove('dialog-fallback-open');
   }
 
   function openDialog(id) {
     const dialog = $(id);
     if (!dialog) return;
-
     if (typeof dialog.showModal === 'function') {
       if (!dialog.open) dialog.showModal();
     } else {
@@ -69,6 +507,7 @@
     }
   }
 
+  // Затемнение для старых браузеров, в которых <dialog> не поддерживается.
   (function addDialogFallbackStyle() {
     const style = document.createElement('style');
     style.textContent = 'body.dialog-fallback-open:before{content:"";position:fixed;inset:0;background:rgba(19,31,24,.55);z-index:1000;}';
@@ -79,18 +518,14 @@
     document.querySelectorAll('.nav [data-tab]').forEach((button) => {
       button.classList.toggle('active', button.dataset.tab === tab);
     });
-
     document.querySelectorAll('.pane').forEach((pane) => {
       pane.classList.toggle('active', pane.id === 'pane-' + tab);
     });
-
     if (tab === 'map') initMap();
     if (tab === 'cards' && tree) renderCards();
     if (tab === 'table' && tree) renderTable();
-
     window.scrollTo(0, 0);
   }
-
   window.showTab = showTab;
   window.openDialog = openDialog;
   window.closeDialog = closeDialog;
@@ -99,26 +534,18 @@
     button.addEventListener('click', () => showTab(button.dataset.tab));
   });
 
+  // Тайм-аут работает и в старых браузерах без AbortController.
   async function api(url, options) {
     options = options || {};
-
-    const controller = typeof window.AbortController === 'function'
-      ? new window.AbortController()
-      : null;
-
+    const controller = typeof window.AbortController === 'function' ? new window.AbortController() : null;
     const requestOptions = Object.assign({ credentials: 'same-origin' }, options);
     requestOptions.headers = Object.assign({}, options.headers || {});
-
     if (options.body && !requestOptions.headers['Content-Type']) {
       requestOptions.headers['Content-Type'] = 'application/json';
     }
-
-    if (!options.signal && controller) {
-      requestOptions.signal = controller.signal;
-    }
+    if (!options.signal && controller) requestOptions.signal = controller.signal;
 
     let timeoutId = null;
-
     const timeoutPromise = new Promise((resolve, reject) => {
       timeoutId = window.setTimeout(() => {
         if (controller) controller.abort();
@@ -127,18 +554,9 @@
     });
 
     const fetchPromise = fetch(url, requestOptions).then(async (response) => {
-      const contentType = response.headers && response.headers.get
-        ? (response.headers.get('content-type') || '')
-        : '';
-
-      const data = contentType.indexOf('application/json') !== -1
-        ? await response.json()
-        : null;
-
-      if (!response.ok) {
-        throw new Error((data && data.error) || ('Ошибка ' + response.status));
-      }
-
+      const contentType = response.headers && response.headers.get ? (response.headers.get('content-type') || '') : '';
+      const data = contentType.indexOf('application/json') !== -1 ? await response.json() : null;
+      if (!response.ok) throw new Error((data && data.error) || ('Ошибка ' + response.status));
       return data;
     });
 
@@ -156,11 +574,7 @@
 
   async function saveTree() {
     try {
-      await api('/api/tree', {
-        method: 'PUT',
-        body: JSON.stringify(tree)
-      });
-
+      await api('/api/tree', { method: 'PUT', body: JSON.stringify(tree) });
       renderAll();
       toast('Изменения сохранены');
       return true;
@@ -173,260 +587,122 @@
   function depthOf(id, memo, visiting) {
     memo = memo || {};
     visiting = visiting || new Set();
-
     if (memo[id] !== undefined) return memo[id];
     if (visiting.has(id)) return 0;
-
     visiting.add(id);
-
     const person = personById(id);
     const parents = (person && person.parentIds) || [];
-
-    const depth = parents.length
-      ? 1 + Math.max.apply(null, parents.map((parentId) => depthOf(parentId, memo, visiting)))
-      : 0;
-
+    const depth = parents.length ? 1 + Math.max.apply(null, parents.map((parentId) => depthOf(parentId, memo, visiting))) : 0;
     visiting.delete(id);
     memo[id] = depth;
-
     return depth;
   }
 
   function renderNode(id, child) {
     const person = personById(id);
     if (!person) return '';
-
-    const sub = [
-      person.birthDate ? 'р. ' + dateText(person.birthDate) : '',
-      person.clan || ''
-    ].filter(Boolean).join(' · ');
-
-    return '<button class="person-node ' + (child ? 'child-person' : '') +
-      '" onclick="openPerson(\'' + esc(person.id) + '\')">' +
-      '<span class="avatar">' + esc(initials(person.name)) + '</span>' +
-      '<span><span class="name">' + esc(person.name) + '</span>' +
-      '<span class="meta">' + esc(sub || 'Открыть карточку') + '</span></span></button>';
+    const sub = [person.birthDate ? 'р. ' + dateText(person.birthDate) : '', person.clan || ''].filter(Boolean).join(' · ');
+    return '<button class="person-node ' + (child ? 'child-person' : '') + '" onclick="openPerson(\'' + esc(person.id) + '\')"><span class="avatar">' + esc(initials(person.name)) + '</span><span><span class="name">' + esc(person.name) + '</span><span class="meta">' + esc(sub || 'Открыть карточку') + '</span></span></button>';
   }
 
   function renderTree() {
     const memo = {};
-
     const families = (tree.families || []).slice().sort((a, b) => {
       const depthA = Math.max(0, ...(a.partnerIds || []).map((id) => depthOf(id, memo)));
       const depthB = Math.max(0, ...(b.partnerIds || []).map((id) => depthOf(id, memo)));
       return depthA - depthB;
     });
-
     const groups = new Map();
-
     families.forEach((family) => {
       const depth = Math.max(0, ...(family.partnerIds || []).map((id) => depthOf(id, memo)));
-
       if (!groups.has(depth)) groups.set(depth, []);
-
       groups.get(depth).push(family);
     });
-
     const sortedDepths = Array.from(groups.keys()).sort((a, b) => a - b);
-
     $('tree-view').innerHTML = sortedDepths.map((depth) => {
-      const label = depth === 0
-        ? 'Старшее поколение'
-        : depth === 1
-          ? 'Ветвь Бато и Ханды'
-          : 'Поколение ' + (depth + 1);
-
+      const label = depth === 0 ? 'Старшее поколение' : depth === 1 ? 'Ветвь Бато и Ханды' : 'Поколение ' + (depth + 1);
       const cards = groups.get(depth).map((family) => {
         const partners = (family.partnerIds || []).filter(personById);
         const children = (family.childIds || []).filter(personById);
-
-        const partnerHtml = partners.map((id, index) =>
-          (index ? '<span class="union-mark">✧</span>' : '') + renderNode(id, false)
-        ).join('');
-
+        const partnerHtml = partners.map((id, index) => (index ? '<span class="union-mark">✧</span>' : '') + renderNode(id, false)).join('');
         const childrenHtml = children.length
           ? children.map((id) => '<div class="child-node">' + renderNode(id, true) + '</div>').join('')
           : '<div class="empty-children">Информация может быть добавлена администратором</div>';
-
-        return '<article class="family-unit">' +
-          '<div class="family-title">' + esc(family.label || 'Семейная ветвь') + '</div>' +
-          '<div class="family-partners">' + partnerHtml + '</div>' +
-          '<div class="children-area">' +
-          '<div class="children-label">' + (children.length ? 'Дети / потомки' : 'Потомки пока не внесены') + '</div>' +
-          '<div class="children-row">' + childrenHtml + '</div>' +
-          '</div></article>';
+        return '<article class="family-unit"><div class="family-title">' + esc(family.label || 'Семейная ветвь') + '</div><div class="family-partners">' + partnerHtml + '</div><div class="children-area"><div class="children-label">' + (children.length ? 'Дети / потомки' : 'Потомки пока не внесены') + '</div><div class="children-row">' + childrenHtml + '</div></div></article>';
       }).join('');
-
-      return '<div class="tree-generation">' +
-        '<div class="generation-label">' + esc(label) + '</div>' +
-        '<div class="family-grid">' + cards + '</div></div>';
+      return '<div class="tree-generation"><div class="generation-label">' + esc(label) + '</div><div class="family-grid">' + cards + '</div></div>';
     }).join('') || '<div class="empty-state"><h3>Древо пока пустое</h3><p>Добавьте первых родственников через панель администратора.</p></div>';
   }
 
   function ageOf(person) {
     if (!person.birthDate) return '';
-
     const start = new Date(person.birthDate + 'T00:00:00');
-    const end = person.deathDate
-      ? new Date(person.deathDate + 'T00:00:00')
-      : new Date();
-
+    const end = person.deathDate ? new Date(person.deathDate + 'T00:00:00') : new Date();
     if (isNaN(start) || isNaN(end) || end < start) return '';
-
     let age = end.getFullYear() - start.getFullYear();
     const monthDiff = end.getMonth() - start.getMonth();
-
-    if (monthDiff < 0 || (monthDiff === 0 && end.getDate() < start.getDate())) {
-      age--;
-    }
-
+    if (monthDiff < 0 || (monthDiff === 0 && end.getDate() < start.getDate())) age--;
     return String(age);
   }
 
   function renderCards() {
     const search = $('people-search');
     const query = ((search && search.value) || '').trim().toLowerCase();
-
-    const people = (tree.people || [])
-      .filter((person) =>
-        [person.name, person.birthPlace, person.clan, person.notes]
-          .join(' ')
-          .toLowerCase()
-          .indexOf(query) !== -1
-      )
-      .sort((a, b) => a.name.localeCompare(b.name, 'ru'));
-
+    const people = (tree.people || []).filter((person) => [person.name, person.birthPlace, person.clan, person.notes].join(' ').toLowerCase().indexOf(query) !== -1).sort((a, b) => a.name.localeCompare(b.name, 'ru'));
     $('people-grid').innerHTML = people.map((person) => {
-      return '<article class="profile-card">' +
-        '<div class="profile-top">' +
-        '<div class="profile-avatar">' + esc(initials(person.name)) + '</div>' +
-        '<div><h3>' + esc(person.name) + '</h3>' +
-        '<div class="tag">' + esc(person.clan || 'Род не указан') + '</div></div></div>' +
-        '<div class="profile-details">' +
-        '<span><strong>Рождение:</strong> ' + esc(dateText(person.birthDate) || 'не указано') + '</span>' +
-        '<span><strong>Место:</strong> ' + esc(person.birthPlace || 'не указано') + '</span>' +
-        '<span><strong>Возраст:</strong> ' + esc(ageOf(person) || '—') + '</span>' +
-        '</div><div class="card-actions">' +
-        '<button class="text-button" onclick="openPerson(\'' + esc(person.id) + '\')">Открыть карточку →</button>' +
-        (isAdmin ? '<button class="text-button" onclick="editPerson(\'' + esc(person.id) + '\')">Изменить</button>' : '') +
-        '</div></article>';
+      return '<article class="profile-card"><div class="profile-top"><div class="profile-avatar">' + esc(initials(person.name)) + '</div><div><h3>' + esc(person.name) + '</h3><div class="tag">' + esc(person.clan || 'Род не указан') + '</div></div></div><div class="profile-details"><span><strong>Рождение:</strong> ' + esc(dateText(person.birthDate) || 'не указано') + '</span><span><strong>Место:</strong> ' + esc(person.birthPlace || 'не указано') + '</span><span><strong>Возраст:</strong> ' + esc(ageOf(person) || '—') + '</span></div><div class="card-actions"><button class="text-button" onclick="openPerson(\'' + esc(person.id) + '\')">Открыть карточку →</button>' + (isAdmin ? '<button class="text-button" onclick="editPerson(\'' + esc(person.id) + '\')">Изменить</button>' : '') + '</div></article>';
     }).join('') || '<div class="empty-state" style="grid-column:1/-1"><h3>Ничего не найдено</h3><p>Попробуйте изменить поисковый запрос.</p></div>';
   }
 
   function renderTable() {
     const search = $('table-search');
     const query = ((search && search.value) || '').trim().toLowerCase();
-
-    const people = (tree.people || [])
-      .filter((person) =>
-        [person.name, person.clan, person.birthPlace]
-          .join(' ')
-          .toLowerCase()
-          .indexOf(query) !== -1
-      )
-      .sort((a, b) => a.name.localeCompare(b.name, 'ru'));
-
+    const people = (tree.people || []).filter((person) => [person.name, person.clan, person.birthPlace].join(' ').toLowerCase().indexOf(query) !== -1).sort((a, b) => a.name.localeCompare(b.name, 'ru'));
     $('table-body').innerHTML = people.map((person) => {
       const cells = [
-        ['birthDate', dateText(person.birthDate)],
-        ['deathDate', dateText(person.deathDate)],
-        ['age', ageOf(person)],
-        ['lunarYear', person.lunarYear || ''],
-        ['clan', person.clan || ''],
-        ['birthPlace', person.birthPlace || '']
+        ['birthDate', dateText(person.birthDate)], ['deathDate', dateText(person.deathDate)],
+        ['age', ageOf(person)], ['lunarYear', person.lunarYear || ''],
+        ['clan', person.clan || ''], ['birthPlace', person.birthPlace || '']
       ];
-
       const fieldCells = cells.map((cell) => {
         const value = cell[1];
-
-        return '<td ' +
-          (isAdmin
-            ? 'title="Нажмите, чтобы изменить" style="cursor:pointer" onclick="editPerson(\'' + esc(person.id) + '\')"'
-            : '') +
-          '><span class="' + (value ? '' : 'blank') + '">' +
-          esc(value || '+ заполнить') + '</span>' +
-          (isAdmin ? '<span class="cell-edit"> ✎</span>' : '') +
-          '</td>';
+        return '<td ' + (isAdmin ? 'title="Нажмите, чтобы изменить" style="cursor:pointer" onclick="editPerson(\'' + esc(person.id) + '\')"' : '') + '><span class="' + (value ? '' : 'blank') + '">' + esc(value || '+ заполнить') + '</span>' + (isAdmin ? '<span class="cell-edit"> ✎</span>' : '') + '</td>';
       }).join('');
-
       const greeting = person.birthDate
         ? '<button class="text-button" onclick="sendGreeting(\'' + esc(person.id) + '\')">✧ Поздравить</button>'
         : '<span class="blank">дата не указана</span>';
-
-      return '<tr><td><button class="text-button" onclick="openPerson(\'' +
-        esc(person.id) + '\')">' + esc(person.name) + '</button></td>' +
-        fieldCells + '<td>' + greeting + '</td></tr>';
+      return '<tr><td><button class="text-button" onclick="openPerson(\'' + esc(person.id) + '\')">' + esc(person.name) + '</button></td>' + fieldCells + '<td>' + greeting + '</td></tr>';
     }).join('');
-
     $('table-count').textContent = people.length + ' из ' + (tree.people || []).length + ' человек';
   }
 
   function renderLocations() {
     const locations = tree.locations || [];
-
     $('stat-places').textContent = locations.length;
-
     $('location-list').innerHTML = locations.length
-      ? locations.map((location) =>
-        '<div class="location-item"><strong>' + esc(location.name) + '</strong>' +
-        '<small>' + esc(location.type || 'Место рода') + ' · ' +
-        esc(location.notes || 'Семейное место') + '</small></div>'
-      ).join('')
+      ? locations.map((location) => '<div class="location-item"><strong>' + esc(location.name) + '</strong><small>' + esc(location.type || 'Место рода') + ' · ' + esc(location.notes || 'Семейное место') + '</small></div>').join('')
       : '<div class="empty-state" style="padding:25px 12px"><div class="symbol">⌖</div><h3 style="font-size:17px">Пока без точек</h3><p>Подтверждённые места появятся здесь после добавления.</p></div>';
-
     if (familyMap && window.L) {
       mapMarkers.forEach((marker) => familyMap.removeLayer(marker));
       mapMarkers = [];
-
-      locations
-        .filter((location) =>
-          location.lat !== null &&
-          location.lng !== null &&
-          location.lat !== '' &&
-          location.lng !== '' &&
-          Number.isFinite(Number(location.lat)) &&
-          Number.isFinite(Number(location.lng))
-        )
-        .forEach((location) => {
-          const marker = window.L.marker([
-            Number(location.lat),
-            Number(location.lng)
-          ]).addTo(familyMap).bindPopup(
-            '<strong>' + esc(location.name) + '</strong><br>' +
-            esc(location.type || 'Место рода') + '<br>' +
-            esc(location.notes || '')
-          );
-
-          mapMarkers.push(marker);
-        });
+      locations.filter((location) => location.lat !== null && location.lng !== null && location.lat !== '' && location.lng !== '' && Number.isFinite(Number(location.lat)) && Number.isFinite(Number(location.lng))).forEach((location) => {
+        const marker = window.L.marker([Number(location.lat), Number(location.lng)]).addTo(familyMap)
+          .bindPopup('<strong>' + esc(location.name) + '</strong><br>' + esc(location.type || 'Место рода') + '<br>' + esc(location.notes || ''));
+        mapMarkers.push(marker);
+      });
     }
   }
 
   function renderStories() {
     const stories = tree.stories || [];
-
     $('stories-list').innerHTML = stories.length
-      ? stories.map((story) =>
-        '<article class="story-card"><div class="section-kicker">' +
-        esc(story.date || 'Семейная летопись') + ' · ' +
-        esc(story.author || 'Семья Чирниновых') + '</div>' +
-        '<h3>' + esc(story.title || 'История семьи') + '</h3>' +
-        '<p>' + esc(story.text || '') + '</p></article>'
-      ).join('')
-      : '<div class="empty-state"><div class="symbol">❧</div>' +
-        '<h3>Первая семейная история ещё впереди</h3>' +
-        '<p>Здесь будут рассказы о старших поколениях, родных местах, традициях, переездах и важных событиях семьи.</p>' +
-        '<button class="btn primary" onclick="openRequest(\'story\')">Поделиться историей</button></div>';
+      ? stories.map((story) => '<article class="story-card"><div class="section-kicker">' + esc(story.date || 'Семейная летопись') + ' · ' + esc(story.author || 'Семья Чирниновых') + '</div><h3>' + esc(story.title || 'История семьи') + '</h3><p>' + esc(story.text || '') + '</p></article>').join('')
+      : '<div class="empty-state"><div class="symbol">❧</div><h3>Первая семейная история ещё впереди</h3><p>Здесь будут рассказы о старших поколениях, родных местах, традициях, переездах и важных событиях семьи.</p><button class="btn primary" onclick="openRequest(\'story\')">Поделиться историей</button></div>';
   }
 
   function renderStats() {
     $('stat-people').textContent = (tree.people || []).length;
-
-    const maxDepth = Math.max(
-      0,
-      ...(tree.people || []).map((person) => depthOf(person.id, {}, new Set()))
-    );
-
+    const maxDepth = Math.max(0, ...(tree.people || []).map((person) => depthOf(person.id, {}, new Set())));
     $('stat-generations').textContent = maxDepth + 1;
   }
 
@@ -437,11 +713,8 @@
     renderLocations();
     renderStories();
     renderStats();
-
     document.body.classList.toggle('admin-mode', isAdmin);
-
     window.__treeReady = true;
-
     const treeView = $('tree-view');
     if (treeView) treeView.classList.remove('loading');
   }
@@ -449,100 +722,46 @@
   window.openPerson = function (id) {
     const person = personById(id);
     if (!person) return;
-
     $('person-modal-title').textContent = person.name;
-
     const parents = (person.parentIds || []).map(personName).join(', ') || 'Не указаны';
     const spouses = (person.spouseIds || []).map(personName).join(', ') || 'Не указаны';
-
-    $('person-modal-body').innerHTML =
-      '<div class="profile-top" style="margin-bottom:20px">' +
-      '<div class="profile-avatar" style="width:58px;height:58px;font-size:19px">' +
-      esc(initials(person.name)) + '</div><div><div class="section-kicker">Семейная карточка</div>' +
-      '<div style="font:600 19px \'Playfair Display\',serif">' +
-      esc(person.clan || 'Род не указан') + '</div></div></div>' +
-      '<div class="field-grid">' +
-      '<div class="variant"><small>Дата рождения</small><strong>' +
-      esc(dateText(person.birthDate) || 'Не указана') + '</strong></div>' +
-      '<div class="variant"><small>Дата смерти</small><strong>' +
-      esc(dateText(person.deathDate) || 'Не указана') + '</strong></div>' +
-      '<div class="variant"><small>Возраст</small><strong>' +
-      esc(ageOf(person) || '—') + '</strong></div>' +
-      '<div class="variant"><small>Год по лунному календарю</small><strong>' +
-      esc(person.lunarYear || 'Не указан') + '</strong></div>' +
-      '<div class="variant"><small>Место рождения</small><strong>' +
-      esc(person.birthPlace || 'Не указано') + '</strong></div>' +
-      '<div class="variant"><small>Род</small><strong>' +
-      esc(person.clan || 'Не указан') + '</strong></div></div>' +
-      '<div style="margin-top:16px;font-size:12px">' +
-      '<p><strong>Родители:</strong> ' + esc(parents) + '</p>' +
-      '<p><strong>Супруг / супруга:</strong> ' + esc(spouses) + '</p>' +
-      '<p><strong>Заметки:</strong> ' + esc(person.notes || 'Пока нет') + '</p></div>' +
-      (isAdmin
-        ? '<div class="form-actions"><button class="btn primary" onclick="closeDialog(\'person-modal\');editPerson(\'' + esc(person.id) + '\')">Редактировать карточку</button></div>'
-        : '');
-
+    $('person-modal-body').innerHTML = '<div class="profile-top" style="margin-bottom:20px"><div class="profile-avatar" style="width:58px;height:58px;font-size:19px">' + esc(initials(person.name)) + '</div><div><div class="section-kicker">Семейная карточка</div><div style="font:600 19px \'Playfair Display\',serif">' + esc(person.clan || 'Род не указан') + '</div></div></div><div class="field-grid"><div class="variant"><small>Дата рождения</small><strong>' + esc(dateText(person.birthDate) || 'Не указана') + '</strong></div><div class="variant"><small>Дата смерти</small><strong>' + esc(dateText(person.deathDate) || 'Не указана') + '</strong></div><div class="variant"><small>Возраст</small><strong>' + esc(ageOf(person) || '—') + '</strong></div><div class="variant"><small>Год по лунному календарю</small><strong>' + esc(person.lunarYear || 'Не указан') + '</strong></div><div class="variant"><small>Место рождения</small><strong>' + esc(person.birthPlace || 'Не указано') + '</strong></div><div class="variant"><small>Род</small><strong>' + esc(person.clan || 'Не указан') + '</strong></div></div><div style="margin-top:16px;font-size:12px"><p><strong>Родители:</strong> ' + esc(parents) + '</p><p><strong>Супруг / супруга:</strong> ' + esc(spouses) + '</p><p><strong>Заметки:</strong> ' + esc(person.notes || 'Пока нет') + '</p></div>' + (isAdmin ? '<div class="form-actions"><button class="btn primary" onclick="closeDialog(\'person-modal\');editPerson(\'' + esc(person.id) + '\')">Редактировать карточку</button></div>' : '');
     openDialog('person-modal');
   };
 
   window.sendGreeting = function (id) {
     const person = personById(id);
-
     $('req-type').value = 'other';
     $('req-person').value = (person && person.name) || '';
     $('req-text').value = 'Хочу поздравить ' + ((person && person.name) || 'родственника') + ' с днём рождения. ';
     $('request-title').textContent = 'Семейное поздравление';
     $('request-message').innerHTML = '';
-
     openDialog('request-modal');
   };
 
   function openRequest(type) {
     type = type || 'correction';
-
     $('request-form').reset();
     $('req-type').value = type;
     $('request-message').innerHTML = '';
-
-    const titles = {
-      correction: 'Предложить исправление',
-      add_person: 'Добавить родственника',
-      place: 'Предложить место рода',
-      story: 'Поделиться семейной историей',
-      other: 'Написать в семейный архив'
-    };
-
+    const titles = { correction: 'Предложить исправление', add_person: 'Добавить родственника', place: 'Предложить место рода', story: 'Поделиться семейной историей', other: 'Написать в семейный архив' };
     $('request-title').textContent = titles[type] || titles.other;
-
     openDialog('request-modal');
   }
-
   window.openRequest = openRequest;
 
   $('request-form').addEventListener('submit', async (event) => {
     event.preventDefault();
-
     const formData = new FormData(event.currentTarget);
     const payload = {};
-
-    formData.forEach((value, key) => {
-      payload[key] = value;
-    });
-
+    formData.forEach((value, key) => { payload[key] = value; });
     try {
-      await api('/api/requests', {
-        method: 'POST',
-        body: JSON.stringify(payload)
-      });
-
-      $('request-message').innerHTML =
-        '<div class="notice success">Заявка отправлена. Администратор увидит её в панели управления.</div>';
-
+      await api('/api/requests', { method: 'POST', body: JSON.stringify(payload) });
+      $('request-message').innerHTML = '<div class="notice success">Заявка отправлена. Администратор увидит её в панели управления.</div>';
       event.currentTarget.reset();
       toast('Заявка отправлена');
     } catch (error) {
-      $('request-message').innerHTML =
-        '<div class="notice error">' + esc(error.message) + '</div>';
+      $('request-message').innerHTML = '<div class="notice error">' + esc(error.message) + '</div>';
     }
   });
 
@@ -550,9 +769,7 @@
     refreshAdminView();
     openDialog('admin-modal');
   }
-
   window.openAdmin = openAdmin;
-
   $('admin-open').addEventListener('click', openAdmin);
 
   async function refreshAdminView() {
@@ -562,10 +779,8 @@
     } catch (sessionError) {
       isAdmin = false;
     }
-
     $('admin-login-view').classList.toggle('hidden', isAdmin);
     $('admin-dashboard').classList.toggle('hidden', !isAdmin);
-
     if (isAdmin) {
       document.body.classList.add('admin-mode');
       if (tree) fillAdminSelects();
@@ -578,39 +793,25 @@
   $('login-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     $('login-message').innerHTML = '';
-
     try {
-      await api('/api/login', {
-        method: 'POST',
-        body: JSON.stringify({ password: $('admin-password').value })
-      });
-
+      await api('/api/login', { method: 'POST', body: JSON.stringify({ password: $('admin-password').value }) });
       isAdmin = true;
       $('admin-password').value = '';
-
       await refreshAdminView();
       renderAll();
       toast('Вход выполнен');
     } catch (error) {
-      $('login-message').innerHTML =
-        '<div class="notice error">' + esc(error.message) + '</div>';
+      $('login-message').innerHTML = '<div class="notice error">' + esc(error.message) + '</div>';
     }
   });
 
   async function logoutAdmin() {
-    try {
-      await api('/api/logout', {
-        method: 'POST',
-        body: '{}'
-      });
-    } catch (error) {}
-
+    try { await api('/api/logout', { method: 'POST', body: '{}' }); } catch (error) { /* logout UI must still close */ }
     isAdmin = false;
     await refreshAdminView();
     renderAll();
     toast('Вы вышли из панели');
   }
-
   window.logoutAdmin = logoutAdmin;
 
   document.querySelectorAll('[data-admin-tab]').forEach((button) => {
@@ -619,45 +820,27 @@
 
   function selectAdminTab(tab) {
     currentAdminTab = tab;
-
-    document.querySelectorAll('[data-admin-tab]').forEach((button) => {
-      button.classList.toggle('active', button.dataset.adminTab === tab);
-    });
-
-    document.querySelectorAll('.admin-pane').forEach((pane) => {
-      pane.classList.toggle('active', pane.id === 'admin-pane-' + tab);
-    });
-
+    document.querySelectorAll('[data-admin-tab]').forEach((button) => button.classList.toggle('active', button.dataset.adminTab === tab));
+    document.querySelectorAll('.admin-pane').forEach((pane) => pane.classList.toggle('active', pane.id === 'admin-pane-' + tab));
     if (tab === 'requests') renderAdminRequests();
     if (tab === 'people') fillAdminSelects();
   }
 
   function fillAdminSelects() {
     if (!tree) return;
-
     const familySelect = $('person-family');
     const partnerSelect = $('person-partner');
-
-    familySelect.innerHTML = (tree.families || []).map((family) =>
-      '<option value="' + esc(family.id) + '">' +
-      esc((family.partnerIds || []).map(personName).join(' + ')) +
-      ' — ' + esc(family.label || 'Семья') + '</option>'
-    ).join('') + '<option value="">Без привязки</option>';
-
-    partnerSelect.innerHTML = (tree.people || []).map((person) =>
-      '<option value="' + esc(person.id) + '">' + esc(person.name) + '</option>'
-    ).join('');
+    familySelect.innerHTML = (tree.families || []).map((family) => '<option value="' + esc(family.id) + '">' + esc((family.partnerIds || []).map(personName).join(' + ')) + ' — ' + esc(family.label || 'Семья') + '</option>').join('') + '<option value="">Без привязки</option>';
+    partnerSelect.innerHTML = (tree.people || []).map((person) => '<option value="' + esc(person.id) + '">' + esc(person.name) + '</option>').join('');
   }
 
   $('person-relation').addEventListener('change', () => {
     const mode = $('person-relation').value;
-
     $('family-field').classList.toggle('hidden', mode !== 'child');
     $('partner-field').classList.toggle('hidden', mode !== 'partner');
   });
 
   $('person-form-reset').addEventListener('click', resetPersonForm);
-
   function resetPersonForm() {
     $('person-form').reset();
     $('edit-person-id').value = '';
@@ -665,18 +848,15 @@
     $('family-field').classList.remove('hidden');
     $('partner-field').classList.add('hidden');
     $('person-save').textContent = 'Сохранить человека';
-
     fillAdminSelects();
   }
 
   function editPerson(id) {
     const person = personById(id);
     if (!person) return;
-
     refreshAdminView().then(() => {
       selectAdminTab('people');
       fillAdminSelects();
-
       $('edit-person-id').value = person.id;
       $('person-name').value = person.name || '';
       $('person-gender').value = person.gender || '';
@@ -686,31 +866,23 @@
       $('person-lunar').value = person.lunarYear || '';
       $('person-place').value = person.birthPlace || '';
       $('person-notes').value = person.notes || '';
-
       $('person-relation').value = 'root';
       $('family-field').classList.add('hidden');
       $('partner-field').classList.add('hidden');
       $('person-save').textContent = 'Сохранить изменения';
-
       openDialog('admin-modal');
     });
   }
-
   window.editPerson = editPerson;
 
   $('person-form').addEventListener('submit', async (event) => {
     event.preventDefault();
-
     if (!isAdmin || !tree) return;
-
     const id = $('edit-person-id').value;
     const name = $('person-name').value.trim();
-
     if (!name) return;
-
     if (id) {
       const person = personById(id);
-
       if (person) {
         Object.assign(person, {
           name,
@@ -725,24 +897,18 @@
       }
     } else {
       const newPerson = {
-        id: cryptoId(),
-        name,
+        id: cryptoId(), name,
         gender: $('person-gender').value,
         clan: $('person-clan').value.trim(),
         birthDate: $('person-birth').value,
         deathDate: $('person-death').value,
         lunarYear: $('person-lunar').value.trim(),
         birthPlace: $('person-place').value.trim(),
-        parentIds: [],
-        spouseIds: [],
-        notes: $('person-notes').value.trim()
+        parentIds: [], spouseIds: [], notes: $('person-notes').value.trim()
       };
-
       const mode = $('person-relation').value;
-
       if (mode === 'child') {
         const family = tree.families.find((item) => item.id === $('person-family').value);
-
         if (family) {
           newPerson.parentIds = (family.partnerIds || []).slice();
           family.childIds = family.childIds || [];
@@ -750,27 +916,15 @@
         }
       } else if (mode === 'partner') {
         const partner = personById($('person-partner').value);
-
         if (partner) {
           newPerson.spouseIds = [partner.id];
           partner.spouseIds = partner.spouseIds || [];
-
-          if (partner.spouseIds.indexOf(newPerson.id) === -1) {
-            partner.spouseIds.push(newPerson.id);
-          }
-
-          tree.families.push({
-            id: 'family-' + newPerson.id,
-            label: 'Семья ' + partner.name + ' и ' + name,
-            partnerIds: [partner.id, newPerson.id],
-            childIds: []
-          });
+          if (partner.spouseIds.indexOf(newPerson.id) === -1) partner.spouseIds.push(newPerson.id);
+          tree.families.push({ id: 'family-' + newPerson.id, label: 'Семья ' + partner.name + ' и ' + name, partnerIds: [partner.id, newPerson.id], childIds: [] });
         }
       }
-
       tree.people.push(newPerson);
     }
-
     if (await saveTree()) resetPersonForm();
   });
 
@@ -780,38 +934,20 @@
 
   async function renderAdminRequests() {
     if (!isAdmin) return;
-
     try {
       const requests = await api('/api/requests');
       const pending = requests.filter((request) => request.status === 'pending').length;
-
       $('pending-count').textContent = pending ? '(' + pending + ')' : '';
-
-      const sourceNote = requests.length
-        ? '<div class="source-note">«Принять» отмечает заявку как одобренную. Нового человека или исправление администратор затем вносит через вкладку «Люди»; семейные истории можно сразу опубликовать.</div>'
-        : '';
-
-      const items = requests.length
-        ? requests.map((request) => {
-          const actions = request.status === 'pending'
-            ? '<div class="request-actions">' +
-              (request.type === 'story'
-                ? '<button onclick="publishRequest(\'' + esc(request.id) + '\')">Опубликовать историю</button>'
-                : '<button onclick="setRequestStatus(\'' + esc(request.id) + '\',\'approved\')">Принять в работу</button>') +
-              '<button class="reject" onclick="setRequestStatus(\'' + esc(request.id) + '\',\'rejected\')">Отклонить</button></div>'
-            : '';
-
-          return '<article class="request-item">' +
-            '<div class="request-meta">' + esc(new Date(request.createdAt).toLocaleString('ru-RU')) +
-            ' · ' + esc(request.type) + ' · ' + esc(request.status) + '</div>' +
-            '<h4>' + esc(request.personName || 'Без имени') +
-            (request.sender ? ' — ' + esc(request.sender) : '') + '</h4>' +
-            '<p>' + esc(request.text) + '</p>' +
-            '<div class="request-meta">Контакт: ' + esc(request.contact || 'не указан') + '</div>' +
-            actions + '</article>';
-        }).join('')
-        : '<div class="empty-state"><h3>Заявок пока нет</h3><p>Когда родственники отправят предложения, они появятся здесь.</p></div>';
-
+      const sourceNote = requests.length ? '<div class="source-note">«Принять» отмечает заявку как одобренную. Нового человека или исправление администратор затем вносит через вкладку «Люди»; семейные истории можно сразу опубликовать.</div>' : '';
+      const items = requests.length ? requests.map((request) => {
+        const actions = request.status === 'pending'
+          ? '<div class="request-actions">' + (request.type === 'story'
+            ? '<button onclick="publishRequest(\'' + esc(request.id) + '\')">Опубликовать историю</button>'
+            : '<button onclick="setRequestStatus(\'' + esc(request.id) + '\',\'approved\')">Принять в работу</button>')
+            + '<button class="reject" onclick="setRequestStatus(\'' + esc(request.id) + '\',\'rejected\')">Отклонить</button></div>'
+          : '';
+        return '<article class="request-item"><div class="request-meta">' + esc(new Date(request.createdAt).toLocaleString('ru-RU')) + ' · ' + esc(request.type) + ' · ' + esc(request.status) + '</div><h4>' + esc(request.personName || 'Без имени') + (request.sender ? ' — ' + esc(request.sender) : '') + '</h4><p>' + esc(request.text) + '</p><div class="request-meta">Контакт: ' + esc(request.contact || 'не указан') + '</div>' + actions + '</article>';
+      }).join('') : '<div class="empty-state"><h3>Заявок пока нет</h3><p>Когда родственники отправят предложения, они появятся здесь.</p></div>';
       $('requests-list').innerHTML = sourceNote + items;
     } catch (error) {
       $('requests-list').innerHTML = '<div class="notice error">' + esc(error.message) + '</div>';
@@ -820,98 +956,44 @@
 
   window.setRequestStatus = async (id, status) => {
     try {
-      await api('/api/requests/' + encodeURIComponent(id), {
-        method: 'PATCH',
-        body: JSON.stringify({ status })
-      });
-
+      await api('/api/requests/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ status }) });
       renderAdminRequests();
       toast('Статус заявки обновлён');
-    } catch (error) {
-      toast(error.message);
-    }
+    } catch (error) { toast(error.message); }
   };
 
   window.publishRequest = async (id) => {
     try {
       const requests = await api('/api/requests');
       const item = requests.find((request) => request.id === id);
-
       if (!item) return;
-
       tree.stories = tree.stories || [];
-
-      tree.stories.unshift({
-        id: cryptoId(),
-        title: item.personName || 'История семьи',
-        text: item.text,
-        author: item.sender || 'Родственник',
-        date: new Date(item.createdAt).toLocaleDateString('ru-RU')
-      });
-
+      tree.stories.unshift({ id: cryptoId(), title: item.personName || 'История семьи', text: item.text, author: item.sender || 'Родственник', date: new Date(item.createdAt).toLocaleDateString('ru-RU') });
       await saveTree();
-
-      await api('/api/requests/' + encodeURIComponent(id), {
-        method: 'PATCH',
-        body: JSON.stringify({ status: 'approved' })
-      });
-
+      await api('/api/requests/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ status: 'approved' }) });
       renderAdminRequests();
       toast('История опубликована');
-    } catch (error) {
-      toast(error.message);
-    }
+    } catch (error) { toast(error.message); }
   };
 
   $('place-form').addEventListener('submit', async (event) => {
     event.preventDefault();
-
     if (!isAdmin || !tree) return;
-
     const name = $('place-name').value.trim();
     if (!name) return;
-
     const lat = $('place-lat').value;
     const lng = $('place-lng').value;
-
-    if ((lat && !lng) || (!lat && lng)) {
-      toast('Укажите обе координаты или оставьте обе пустыми');
-      return;
-    }
-
-    if (lat && (
-      Number(lat) < -90 ||
-      Number(lat) > 90 ||
-      Number(lng) < -180 ||
-      Number(lng) > 180
-    )) {
-      toast('Проверьте координаты');
-      return;
-    }
-
+    if ((lat && !lng) || (!lat && lng)) { toast('Укажите обе координаты или оставьте обе пустыми'); return; }
+    if (lat && (Number(lat) < -90 || Number(lat) > 90 || Number(lng) < -180 || Number(lng) > 180)) { toast('Проверьте координаты'); return; }
     tree.locations = tree.locations || [];
-
-    tree.locations.push({
-      id: cryptoId(),
-      name,
-      type: $('place-type').value,
-      lat: lat ? Number(lat) : null,
-      lng: lng ? Number(lng) : null,
-      notes: $('place-notes').value.trim()
-    });
-
-    if (await saveTree()) {
-      $('place-form').reset();
-      renderLocations();
-    }
+    tree.locations.push({ id: cryptoId(), name, type: $('place-type').value, lat: lat ? Number(lat) : null, lng: lng ? Number(lng) : null, notes: $('place-notes').value.trim() });
+    if (await saveTree()) { $('place-form').reset(); renderLocations(); }
   });
 
   let leafletPromise = null;
-
   function ensureLeaflet() {
     if (window.L) return Promise.resolve(window.L);
     if (leafletPromise) return leafletPromise;
-
     leafletPromise = new Promise((resolve, reject) => {
       if (!document.querySelector('link[data-leaflet-css]')) {
         const css = document.createElement('link');
@@ -922,111 +1004,48 @@
         css.setAttribute('data-leaflet-css', 'true');
         document.head.appendChild(css);
       }
-
       const script = document.createElement('script');
       script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
       script.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
       script.crossOrigin = 'anonymous';
       script.async = true;
-
-      script.onload = () => {
-        if (window.L) resolve(window.L);
-        else reject(new Error('Библиотека карты не инициализировалась.'));
-      };
-
+      script.onload = () => window.L ? resolve(window.L) : reject(new Error('Библиотека карты не инициализировалась.'));
       script.onerror = () => reject(new Error('Не удалось загрузить библиотеку карты. Проверьте подключение к интернету.'));
-
       document.head.appendChild(script);
-    }).catch((error) => {
-      leafletPromise = null;
-      throw error;
-    });
-
+    }).catch((error) => { leafletPromise = null; throw error; });
     return leafletPromise;
   }
 
   async function initMap() {
     const mapElement = $('family-map');
     if (!mapElement) return;
-
-    if (familyMap) {
-      window.setTimeout(() => familyMap.invalidateSize(), 100);
-      return;
-    }
-
+    if (familyMap) { window.setTimeout(() => familyMap.invalidateSize(), 100); return; }
     mapElement.innerHTML = '<div style="padding:30px;color:#687469;font-size:12px">Загружаем карту…</div>';
-
     try {
       await ensureLeaflet();
-
       mapElement.innerHTML = '';
-
-      familyMap = window.L.map('family-map', {
-        scrollWheelZoom: false
-      }).setView([53.0, 108.0], 5);
-
-      window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 18,
-        attribution: '&copy; OpenStreetMap'
-      }).addTo(familyMap);
-
+      familyMap = window.L.map('family-map', { scrollWheelZoom: false }).setView([53.0, 108.0], 5);
+      window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(familyMap);
       renderLocations();
     } catch (error) {
-      mapElement.innerHTML =
-        '<div style="padding:30px;color:#687469;font-size:12px">' +
-        esc(error.message || 'Карта временно недоступна. Список подтверждённых мест доступен справа.') +
-        '</div>';
+      mapElement.innerHTML = '<div style="padding:30px;color:#687469;font-size:12px">' + esc(error.message || 'Карта временно недоступна. Список подтверждённых мест доступен справа.') + '</div>';
     }
   }
 
   function downloadCsv() {
-    const headers = [
-      'Человек',
-      'Дата рождения',
-      'Дата смерти',
-      'Возраст',
-      'Год по лунному календарю',
-      'Род',
-      'Место рождения',
-      'Родители',
-      'Супруг(а)'
-    ];
-
-    const rows = (tree.people || []).map((person) => [
-      person.name,
-      person.birthDate,
-      person.deathDate,
-      ageOf(person),
-      person.lunarYear,
-      person.clan,
-      person.birthPlace,
-      (person.parentIds || []).map(personName).join('; '),
-      (person.spouseIds || []).map(personName).join('; ')
-    ]);
-
-    const csv = '\uFEFF' + [headers, ...rows].map((row) =>
-      row.map((value) =>
-        '"' + String(value == null ? '' : value).replace(/"/g, '""') + '"'
-      ).join(';')
-    ).join('\r\n');
-
-    const blob = new Blob([csv], {
-      type: 'text/csv;charset=utf-8;'
-    });
-
+    const headers = ['Человек', 'Дата рождения', 'Дата смерти', 'Возраст', 'Год по лунному календарю', 'Род', 'Место рождения', 'Родители', 'Супруг(а)'];
+    const rows = (tree.people || []).map((person) => [person.name, person.birthDate, person.deathDate, ageOf(person), person.lunarYear, person.clan, person.birthPlace, (person.parentIds || []).map(personName).join('; '), (person.spouseIds || []).map(personName).join('; ')]);
+    const csv = '\uFEFF' + [headers, ...rows].map((row) => row.map((value) => '"' + String(value == null ? '' : value).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');
     const url = URL.createObjectURL(blob);
-
     link.href = url;
     link.download = 'rod_chirninov.csv';
-
     document.body.appendChild(link);
     link.click();
     link.remove();
-
     URL.revokeObjectURL(url);
   }
-
   window.downloadCsv = downloadCsv;
 
   $('people-search').addEventListener('input', renderCards);
@@ -1034,25 +1053,19 @@
 
   async function loadData() {
     const view = $('tree-view');
-
     window.__treeReady = false;
     view.classList.add('loading');
     view.innerHTML = '<div class="loading">Загружаем семейное древо…</div>';
-
     try {
       tree = await api('/api/tree');
-
       if (!tree || !Array.isArray(tree.people) || !Array.isArray(tree.families)) {
         throw new Error('Сервер вернул данные древа в неожиданном формате.');
       }
-
       tree.locations = Array.isArray(tree.locations) ? tree.locations : [];
       tree.stories = Array.isArray(tree.stories) ? tree.stories : [];
       tree.events = Array.isArray(tree.events) ? tree.events : [];
-
-      // Рисуем дерево сразу. Проверка сессии не блокирует отображение.
+      // Рисуем дерево сразу; проверка сессии не блокирует отображение семейных данных.
       renderAll();
-
       try {
         const session = await api('/api/session');
         isAdmin = !!(session && session.authenticated);
@@ -1060,31 +1073,20 @@
         isAdmin = false;
         console.warn('Не удалось проверить сессию администратора:', sessionError);
       }
-
       document.body.classList.toggle('admin-mode', isAdmin);
-
       if (isAdmin) renderAll();
-
     } catch (error) {
       console.error('Не удалось загрузить семейное древо:', error);
-
       window.__treeReady = false;
       view.classList.remove('loading');
-
-      view.innerHTML =
-        '<div class="empty-state">' +
-        '<div class="symbol">Ч</div>' +
-        '<h3>Не удалось загрузить семейное древо</h3>' +
-        '<p>' + esc(error.message || 'Ошибка соединения с сервером.') + '</p>' +
-        '<button class="btn primary" style="margin-top:14px" onclick="loadFamilyTree()">Повторить загрузку</button>' +
-        '</div>';
-
+      view.innerHTML = '<div class="empty-state"><div class="symbol">Ч</div><h3>Не удалось загрузить семейное древо</h3><p>' + esc(error.message || 'Ошибка соединения с сервером.') + '</p><button class="btn primary" style="margin-top:14px" onclick="loadFamilyTree()">Повторить загрузку</button></div>';
       $('stat-people').textContent = '—';
     }
   }
 
   window.loadFamilyTree = loadData;
   loadData();
-
 }());
-</script>
+  </script>
+</body>
+</html>
