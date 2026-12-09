@@ -426,6 +426,23 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
+    // Safety net in old-style JS: it runs even where the main script cannot, so the
+    // "loading" message never stays on screen forever.
+    (function(){
+      var lastError='';
+      window.addEventListener('error',function(e){ if(e && e.message) lastError=e.message; });
+      function showFailure(){
+        if(window.__treeReady) return;
+        var view=document.getElementById('tree-view');
+        if(!view || view.className.indexOf('loading')<0) return;
+        view.className='';
+        view.innerHTML='<div class="empty-state"><div class="symbol">Ч</div><h3>Не удалось загрузить семейное древо</h3><p>'+(lastError?'Ошибка в браузере: '+String(lastError).replace(/[&<>"]/g,'')+'. ':'')+'Попробуйте обновить страницу или открыть сайт в последней версии браузера (Chrome, Safari, Firefox).</p><button class="btn primary" style="margin-top:14px" onclick="location.reload()">Обновить страницу</button></div>';
+      }
+      setTimeout(showFailure,20000);
+      window.addEventListener('load',function(){ setTimeout(function(){ if(lastError && !window.loadFamilyTree) showFailure(); },500); });
+    })();
+  </script>
+  <script>
     let tree = null;
     let isAdmin = false;
     let familyMap = null;
@@ -435,11 +452,11 @@
     const esc = (s='') => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const initials = (name='') => name.trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase() || 'Ч';
     const personById = id => tree.people.find(p => p.id === id);
-    const personName = id => personById(id)?.name || 'Неизвестный человек';
+    const personName = id => (personById(id)||{}).name || 'Неизвестный человек';
     const dateText = value => value ? new Date(value + 'T00:00:00').toLocaleDateString('ru-RU') : '';
     function toast(message) { const el=$('toast'); el.textContent=message; el.classList.add('show'); clearTimeout(window.toastTimer); window.toastTimer=setTimeout(()=>el.classList.remove('show'),2800); }
-    function closeDialog(id) { const d=$(id); if (d?.open) d.close(); }
-    function openDialog(id) { const d=$(id); if (d && !d.open) d.showModal(); }
+    function closeDialog(id) { const d=$(id); if (!d) return; if (typeof d.close === 'function' && d.open) d.close(); else d.removeAttribute('open'); }
+    function openDialog(id) { const d=$(id); if (!d || d.open) return; if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open',''); }
     function showTab(tab) {
       document.querySelectorAll('.nav [data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
       document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('active',p.id===`pane-${tab}`));
@@ -460,10 +477,10 @@
         const response=await fetch(url,opts);
         const type=response.headers.get('content-type')||'';
         const data=type.includes('application/json') ? await response.json() : null;
-        if (!response.ok) throw new Error(data?.error || `Ошибка ${response.status}`);
+        if (!response.ok) throw new Error((data && data.error) || `Ошибка ${response.status}`);
         return data;
       } catch (error) {
-        if (error?.name === 'AbortError') throw new Error('Сервер не ответил за 15 секунд. Проверьте соединение и попробуйте ещё раз.');
+        if (error && error.name === 'AbortError') throw new Error('Сервер не ответил за 15 секунд. Проверьте соединение и попробуйте ещё раз.');
         throw error;
       } finally {
         window.clearTimeout(timeoutId);
@@ -475,7 +492,7 @@
     }
     async function loadData() {
       const view = $('tree-view');
-      view.innerHTML = '<div class="loading">Загружаем семейное древо…</div>';
+      view.classList.add('loading'); view.innerHTML = 'Загружаем семейное древо…';
       try {
         // The family tree is the primary content. Render it as soon as its API responds;
         // an optional session-check failure must never leave the whole page loading.
@@ -486,7 +503,7 @@
         renderAll();
         try {
           const session = await api('/api/session');
-          isAdmin = !!session?.authenticated;
+          isAdmin = !!(session && session.authenticated);
         } catch (sessionError) {
           isAdmin = false;
           console.warn('Не удалось проверить сессию администратора:', sessionError);
@@ -495,6 +512,7 @@
         if (isAdmin) renderAll();
       } catch(e) {
         console.error('Не удалось загрузить семейное древо:', e);
+        view.classList.remove('loading');
         view.innerHTML = `<div class="empty-state"><div class="symbol">Ч</div><h3>Не удалось загрузить семейное древо</h3><p>${esc(e.message || 'Ошибка соединения с сервером.')}</p><button class="btn primary" style="margin-top:14px" onclick="loadFamilyTree()">Повторить загрузку</button></div>`;
         $('stat-people').textContent='—';
       }
@@ -505,7 +523,7 @@
       if (memo[id] !== undefined) return memo[id];
       if (visiting.has(id)) return 0;
       visiting.add(id);
-      const p=personById(id); const parents=p?.parentIds||[];
+      const p=personById(id); const parents=(p && p.parentIds)||[];
       const d=parents.length ? 1+Math.max(...parents.map(pid=>depthOf(pid,memo,visiting))) : 0;
       visiting.delete(id); memo[id]=d; return d;
     }
@@ -545,12 +563,12 @@
       return `${age}`;
     }
     function renderCards() {
-      const q=($('people-search')?.value||'').trim().toLowerCase();
+      const q=(($('people-search')||{}).value||'').trim().toLowerCase();
       const people=[...tree.people].filter(p=>[p.name,p.birthPlace,p.clan,p.notes].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'ru'));
       $('people-grid').innerHTML=people.map(p=>`<article class="profile-card"><div class="profile-top"><div class="profile-avatar">${esc(initials(p.name))}</div><div><h3>${esc(p.name)}</h3><div class="tag">${esc(p.clan||'Род не указан')}</div></div></div><div class="profile-details"><span><strong>Рождение:</strong> ${esc(dateText(p.birthDate)||'не указано')}</span><span><strong>Место:</strong> ${esc(p.birthPlace||'не указано')}</span><span><strong>Возраст:</strong> ${esc(ageOf(p)||'—')}</span></div><div class="card-actions"><button class="text-button" onclick="openPerson('${esc(p.id)}')">Открыть карточку →</button>${isAdmin?`<button class="text-button" onclick="editPerson('${esc(p.id)}')">Изменить</button>`:''}</div></article>`).join('') || '<div class="empty-state" style="grid-column:1/-1"><h3>Ничего не найдено</h3><p>Попробуйте изменить поисковый запрос.</p></div>';
     }
     function renderTable() {
-      const q=($('table-search')?.value||'').trim().toLowerCase();
+      const q=(($('table-search')||{}).value||'').trim().toLowerCase();
       const people=tree.people.filter(p=>[p.name,p.clan,p.birthPlace].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'ru'));
       $('table-body').innerHTML=people.map(p=>{
         const cells=[['birthDate',dateText(p.birthDate)],['deathDate',dateText(p.deathDate)],['age',ageOf(p)],['lunarYear',p.lunarYear||''],['clan',p.clan||''],['birthPlace',p.birthPlace||'']];
@@ -573,7 +591,7 @@
       const maxDepth=Math.max(0,...tree.people.map(p=>depthOf(p.id,{})));
       $('stat-generations').textContent=maxDepth+1;
     }
-    function renderAll() { renderTree(); renderCards(); renderTable(); renderLocations(); renderStories(); renderStats(); document.body.classList.toggle('admin-mode',isAdmin); }
+    function renderAll() { window.__treeReady=true; $('tree-view').classList.remove('loading'); renderTree(); renderCards(); renderTable(); renderLocations(); renderStories(); renderStats(); document.body.classList.toggle('admin-mode',isAdmin); }
 
     window.openPerson = function(id) {
       const p=personById(id); if(!p)return;
@@ -583,7 +601,7 @@
       $('person-modal-body').innerHTML=`<div class="profile-top" style="margin-bottom:20px"><div class="profile-avatar" style="width:58px;height:58px;font-size:19px">${esc(initials(p.name))}</div><div><div class="section-kicker">Семейная карточка</div><div style="font:600 19px 'Playfair Display',serif">${esc(p.clan||'Род не указан')}</div></div></div><div class="field-grid"><div class="variant"><small>Дата рождения</small><strong>${esc(dateText(p.birthDate)||'Не указана')}</strong></div><div class="variant"><small>Дата смерти</small><strong>${esc(dateText(p.deathDate)||'Не указана')}</strong></div><div class="variant"><small>Возраст</small><strong>${esc(ageOf(p)||'—')}</strong></div><div class="variant"><small>Год по лунному календарю</small><strong>${esc(p.lunarYear||'Не указан')}</strong></div><div class="variant"><small>Место рождения</small><strong>${esc(p.birthPlace||'Не указано')}</strong></div><div class="variant"><small>Род</small><strong>${esc(p.clan||'Не указан')}</strong></div></div><div style="margin-top:16px;font-size:12px"><p><strong>Родители:</strong> ${esc(parents)}</p><p><strong>Супруг / супруга:</strong> ${esc(spouses)}</p><p><strong>Заметки:</strong> ${esc(p.notes||'Пока нет')}</p></div>${isAdmin?`<div class="form-actions"><button class="btn primary" onclick="closeDialog('person-modal');editPerson('${esc(p.id)}')">Редактировать карточку</button></div>`:''}`;
       openDialog('person-modal');
     };
-    window.sendGreeting = function(id) { const p=personById(id); $('req-type').value='other'; $('req-person').value=p?.name||''; $('req-text').value=`Хочу поздравить ${p?.name||'родственника'} с днём рождения. `; $('request-title').textContent='Семейное поздравление'; $('request-message').innerHTML=''; openDialog('request-modal'); };
+    window.sendGreeting = function(id) { const p=personById(id); $('req-type').value='other'; $('req-person').value=(p&&p.name)||''; $('req-text').value=`Хочу поздравить ${(p&&p.name)||'родственника'} с днём рождения. `; $('request-title').textContent='Семейное поздравление'; $('request-message').innerHTML=''; openDialog('request-modal'); };
 
     function openRequest(type='correction') {
       $('request-form').reset(); $('req-type').value=type; $('request-message').innerHTML='';
@@ -722,7 +740,7 @@
     function downloadCsv() {
       const headers=['Человек','Дата рождения','Дата смерти','Возраст','Год по лунному календарю','Род','Место рождения','Родители','Супруг(а)'];
       const rows=tree.people.map(p=>[p.name,p.birthDate,p.deathDate,ageOf(p),p.lunarYear,p.clan,p.birthPlace,(p.parentIds||[]).map(personName).join('; '),(p.spouseIds||[]).map(personName).join('; ')]);
-      const csv='\uFEFF'+[headers,...rows].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
+      const csv='\uFEFF'+[headers,...rows].map(row=>row.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(';')).join('\r\n');
       const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}); const a=document.createElement('a'); const url=URL.createObjectURL(blob); a.href=url; a.download='rod_chirninov.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
     }
     window.downloadCsv=downloadCsv;
