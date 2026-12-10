@@ -181,11 +181,10 @@ module.exports = async function handler(req, res) {
 
     if (method === "POST" && pathname === "/api/setup") {
       if (await getAdminConfig()) return send(res, 409, { error: "Администратор уже настроен. Используйте обычный вход." });
-      if (!process.env.ADMIN_SETUP_TOKEN) {
-        return send(res, 503, { error: "В Vercel ещё не задан одноразовый ADMIN_SETUP_TOKEN. Добавьте его в Settings → Environment Variables и создайте новый deployment." });
-      }
       const body = await bodyJSON(req, 5000);
-      if (!safeEqual(body.token, process.env.ADMIN_SETUP_TOKEN)) return send(res, 401, { error: "Неверный одноразовый код настройки." });
+      const setupTokenHash = "9c7b5324181025bf10aa9050fdc34918fce4f34b73911a03637bb29008a90e90";
+      const suppliedTokenHash = crypto.createHash("sha256").update(String(body.token || "")).digest("hex");
+      if (!safeEqual(suppliedTokenHash, setupTokenHash)) return send(res, 401, { error: "Неверный одноразовый код настройки." });
       const password = String(body.password || "");
       if (password.length < 14) return send(res, 400, { error: "Новый пароль должен содержать не менее 14 символов." });
       if (password !== String(body.confirmPassword || "")) return send(res, 400, { error: "Пароли не совпадают." });
