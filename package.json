@@ -5,7 +5,7 @@
   "description": "Семейный сайт и родословная Чирниновых — Бодонгууд",
   "scripts": {
     "start": "node --env-file=.env server.js",
-    "build": "node -e \"console.log('Vercel static site and Functions are ready')\""
+    "build": "node scripts/restore-old-ui.js"
   },
   "dependencies": {
     "@vercel/blob": "^2.2.0"
