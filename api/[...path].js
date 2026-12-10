@@ -126,7 +126,17 @@ async function writeJSON(key, value) {
 }
 
 async function getAdminConfig() {
-  return readJSON(ADMIN_KEY, null);
+  const stored = await readJSON(ADMIN_KEY, null);
+  if (stored) return stored;
+
+  // One-time initialization from encrypted preview-only deployment variables.
+  // Only a scrypt hash and salt are stored; the password is never included in source.
+  const salt = process.env.INITIAL_ADMIN_PASSWORD_SALT;
+  const hash = process.env.INITIAL_ADMIN_PASSWORD_HASH;
+  if (!salt || !hash) return null;
+  const config = { salt, hash, createdAt: new Date().toISOString() };
+  await writeJSON(ADMIN_KEY, config);
+  return config;
 }
 
 async function isDataMigrated() {
