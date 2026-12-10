@@ -186,7 +186,7 @@ module.exports = async function handler(req, res) {
       const suppliedTokenHash = crypto.createHash("sha256").update(String(body.token || "")).digest("hex");
       if (!safeEqual(suppliedTokenHash, setupTokenHash)) return send(res, 401, { error: "Неверный одноразовый код настройки." });
       const password = String(body.password || "");
-      if (password.length < 14) return send(res, 400, { error: "Новый пароль должен содержать не менее 14 символов." });
+      if (password.length < 8) return send(res, 400, { error: "Новый пароль должен содержать не менее 8 символов." });
       if (password !== String(body.confirmPassword || "")) return send(res, 400, { error: "Пароли не совпадают." });
       const salt = crypto.randomBytes(16).toString("hex");
       const hash = Buffer.from(await scrypt(password, salt, 64)).toString("hex");
