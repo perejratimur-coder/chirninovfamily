@@ -391,9 +391,9 @@
   </div></dialog>
 
   <dialog class="modal" id="admin-modal"><div class="modal-head"><h3>Панель администратора</h3><button class="close-x" onclick="closeDialog('admin-modal')">×</button></div><div class="modal-body" id="admin-modal-body">
-    <div id="admin-login-view"><p style="color:var(--muted);font-size:12px;margin-top:0">Вход доступен владельцу семейного архива. Посетители могут только просматривать древо и отправлять заявки.</p><div id="login-message"></div><form id="login-form"><div class="field"><label for="admin-password">Пароль администратора</label><input id="admin-password" name="password" type="password" autocomplete="current-password" required></div><div class="form-actions"><button class="btn primary" type="submit">Войти</button></div></form></div>
+    <div id="admin-login-view" class="hidden"><p style="color:var(--muted);font-size:12px;margin-top:0">Вход доступен владельцу семейного архива. Посетители могут только просматривать древо и отправлять заявки.</p><div id="login-message"></div><form id="login-form"><div class="field"><label for="admin-password">Пароль администратора</label><input id="admin-password" name="password" type="password" autocomplete="current-password" required></div><div class="form-actions"><button class="btn primary" type="submit">Войти</button></div></form></div><div id="admin-setup-view"><p>Первичная настройка владельца архива.</p><div id="setup-message"></div><form id="setup-form"><div class="field"><label for="admin-setup-token">Одноразовый код настройки</label><input id="admin-setup-token" type="password" required></div><div class="field"><label for="admin-setup-password">Новый пароль администратора</label><input id="admin-setup-password" type="password" minlength="14" required></div><div class="field"><label for="admin-setup-confirm">Повторите пароль</label><input id="admin-setup-confirm" type="password" minlength="14" required></div><div class="form-actions"><button class="btn primary" type="submit">Создать пароль администратора</button></div></form></div>
     <div id="admin-dashboard" class="hidden">
-      <div class="admin-status"><span><i class="dot"></i> Вы вошли как администратор</span><button class="text-button" onclick="logoutAdmin()">Выйти</button></div>
+      <div class="admin-status"><span><i class="dot"></i> Вы вошли как администратор</span><button class="text-button" onclick="logoutAdmin()">Выйти</button></div><div class="source-note" id="migration-readonly-note">Режим просмотра: актуальные данные Netlify ещё не импортированы. Редактирование и удаление включатся после импорта резервной копии.</div>
       <div class="admin-tabs"><button class="active" data-admin-tab="people">Люди</button><button data-admin-tab="requests">Заявки <span id="pending-count"></span></button><button data-admin-tab="places">Карта рода</button><button data-admin-tab="backup">Резервная копия</button></div>
       <div class="admin-pane active" id="admin-pane-people">
         <p style="font-size:11px;color:var(--muted);margin:0 0 15px">Добавляйте человека в семейную ветвь или создавайте пару. Изменения сохраняются в общей базе сайта.</p>
@@ -412,7 +412,7 @@
             <div class="field"><label for="person-place">Место рождения</label><input id="person-place" placeholder="Улус, село, район"></div>
             <div class="field full"><label for="person-notes">Заметки / источник</label><textarea id="person-notes" placeholder="Кто сообщил сведения, документ, семейное предание…"></textarea></div>
           </div>
-          <div class="form-actions"><button type="button" class="btn" id="person-form-reset">Очистить</button><button type="submit" class="btn primary" id="person-save">Сохранить человека</button></div>
+          <div class="form-actions"><button type="button" class="btn" id="person-form-reset">Очистить</button><button type="button" class="btn danger hidden" id="person-delete">Удалить человека</button><button type="submit" class="btn primary" id="person-save">Сохранить человека</button></div>
         </form>
       </div>
       <div class="admin-pane" id="admin-pane-requests"><div id="requests-list"></div></div>
@@ -420,7 +420,7 @@
         <p style="font-size:11px;color:var(--muted)">Добавляйте только известные семье места. Координаты можно скопировать из OpenStreetMap или другого картографического сервиса.</p>
         <form id="place-form"><div class="field-grid"><div class="field"><label for="place-name">Название места</label><input id="place-name" required placeholder="Село / улус / город"></div><div class="field"><label for="place-type">Тип</label><select id="place-type"><option>Место рождения</option><option>Место проживания</option><option>Переселение</option><option>Семейное событие</option><option>Архив / документ</option></select></div><div class="field"><label for="place-lat">Широта</label><input id="place-lat" type="number" step="any" placeholder="Например, 52.28"></div><div class="field"><label for="place-lng">Долгота</label><input id="place-lng" type="number" step="any" placeholder="Например, 107.54"></div><div class="field full"><label for="place-notes">Комментарий / источник</label><textarea id="place-notes"></textarea></div></div><div class="form-actions"><button class="btn primary" type="submit">Добавить место</button></div></form>
       </div>
-      <div class="admin-pane" id="admin-pane-backup"><div class="source-note">Рекомендуется регулярно сохранять резервную копию. В неё войдут древо и заявки родственников.</div><div style="margin-top:17px"><a class="btn primary" href="/api/backup">↓ Скачать резервную копию JSON</a></div></div>
+      <div class="admin-pane" id="admin-pane-backup"><div class="source-note">Рекомендуется регулярно сохранять резервную копию. В неё войдут древо и заявки родственников.</div><div style="margin-top:17px"><a class="btn primary" href="/api/backup">↓ Скачать резервную копию JSON</a></div><div class="source-note" style="margin-top:16px">Загрузите JSON, скачанный через «Резервная копия» на прежнем сайте Netlify.</div><form id="restore-form" style="margin-top:12px"><div class="field"><label for="restore-file">Файл резервной копии Netlify</label><input id="restore-file" type="file" accept=".json,application/json" required></div><div id="restore-message"></div><div class="form-actions"><button class="btn primary" type="submit">Импортировать архив</button></div></form></div>
     </div>
   </div></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -448,6 +448,8 @@
 
   let tree = null;
   let isAdmin = false;
+  let familyDataMigrated = false;
+  let setupRequired = false;
   let familyMap = null;
   let mapMarkers = [];
   let currentAdminTab = 'people';
@@ -573,6 +575,7 @@
   }
 
   async function saveTree() {
+    if (!familyDataMigrated) { toast('Сначала импортируйте актуальную резервную копию Netlify'); return false; }
     try {
       await api('/api/tree', { method: 'PUT', body: JSON.stringify(tree) });
       renderAll();
@@ -776,11 +779,13 @@
     try {
       const session = await api('/api/session');
       isAdmin = !!(session && session.authenticated);
-    } catch (sessionError) {
-      isAdmin = false;
-    }
-    $('admin-login-view').classList.toggle('hidden', isAdmin);
+      setupRequired = !!(session && session.setupRequired);
+      familyDataMigrated = !!(session && session.dataMigrated);
+    } catch (sessionError) { isAdmin = false; setupRequired = false; familyDataMigrated = false; }
+    $('admin-login-view').classList.toggle('hidden', isAdmin || setupRequired);
+    $('admin-setup-view').classList.toggle('hidden', isAdmin || !setupRequired);
     $('admin-dashboard').classList.toggle('hidden', !isAdmin);
+    $('migration-readonly-note').classList.toggle('hidden', familyDataMigrated);
     if (isAdmin) {
       document.body.classList.add('admin-mode');
       if (tree) fillAdminSelects();
@@ -790,6 +795,17 @@
     }
   }
 
+  $('setup-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    $('setup-message').innerHTML = '';
+    const password = $('admin-setup-password').value;
+    const confirmPassword = $('admin-setup-confirm').value;
+    if (password !== confirmPassword) { $('setup-message').innerHTML = '<div class="notice error">Пароли не совпадают.</div>'; return; }
+    try {
+      await api('/api/setup', { method: 'POST', body: JSON.stringify({ token: $('admin-setup-token').value, password, confirmPassword }) });
+      $('setup-form').reset(); await refreshAdminView(); renderAll(); toast('Пароль администратора создан');
+    } catch (error) { $('setup-message').innerHTML = '<div class="notice error">' + esc(error.message) + '</div>'; }
+  });
   $('login-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     $('login-message').innerHTML = '';
@@ -848,6 +864,8 @@
     $('family-field').classList.remove('hidden');
     $('partner-field').classList.add('hidden');
     $('person-save').textContent = 'Сохранить человека';
+    $('person-delete').classList.add('hidden');
+    $('person-delete').disabled = !familyDataMigrated;
     fillAdminSelects();
   }
 
@@ -870,14 +888,37 @@
       $('family-field').classList.add('hidden');
       $('partner-field').classList.add('hidden');
       $('person-save').textContent = 'Сохранить изменения';
+      $('person-delete').classList.remove('hidden');
+      $('person-delete').disabled = !familyDataMigrated;
       openDialog('admin-modal');
     });
   }
   window.editPerson = editPerson;
 
+  $('person-delete').addEventListener('click', async () => {
+    if (!isAdmin || !familyDataMigrated || !tree) return;
+    const id = $('edit-person-id').value;
+    const person = personById(id);
+    if (!person || !window.confirm('Удалить ' + person.name + '? Все семейные связи этой записи будут очищены.')) return;
+    const previous = JSON.stringify(tree);
+    tree.people = tree.people.filter((entry) => entry.id !== id);
+    tree.people.forEach((entry) => {
+      entry.parentIds = (entry.parentIds || []).filter((x) => x !== id);
+      entry.spouseIds = (entry.spouseIds || []).filter((x) => x !== id);
+    });
+    tree.families = (tree.families || []).map((family) => {
+      family.partnerIds = (family.partnerIds || []).filter((x) => x !== id);
+      family.childIds = (family.childIds || []).filter((x) => x !== id);
+      return family;
+    }).filter((family) => family.partnerIds.length || family.childIds.length);
+    if (await saveTree()) resetPersonForm();
+    else { tree = JSON.parse(previous); renderAll(); }
+  });
+
   $('person-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     if (!isAdmin || !tree) return;
+    if (!familyDataMigrated) { toast('Сначала импортируйте актуальную резервную копию Netlify'); return; }
     const id = $('edit-person-id').value;
     const name = $('person-name').value.trim();
     if (!name) return;
@@ -975,6 +1016,21 @@
       toast('История опубликована');
     } catch (error) { toast(error.message); }
   };
+
+  $('restore-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!isAdmin) return;
+    const file = $('restore-file').files && $('restore-file').files[0];
+    if (!file) return;
+    if (!window.confirm('Импортировать архив? Данные в новом хранилище Vercel будут заменены содержимым файла.')) return;
+    try {
+      const backup = JSON.parse(await file.text());
+      const result = await api('/api/restore', { method: 'POST', body: JSON.stringify(backup) });
+      familyDataMigrated = true; $('restore-form').reset();
+      await loadData(); await refreshAdminView();
+      $('restore-message').innerHTML = '<div class="notice success">Импорт завершён. Людей: ' + esc(result.people) + ', заявок: ' + esc(result.requests) + '.</div>';
+    } catch (error) { $('restore-message').innerHTML = '<div class="notice error">' + esc(error.message) + '</div>'; }
+  });
 
   $('place-form').addEventListener('submit', async (event) => {
     event.preventDefault();
