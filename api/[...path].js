@@ -182,7 +182,7 @@ module.exports = async function handler(req, res) {
     if (method === "POST" && pathname === "/api/setup") {
       if (await getAdminConfig()) return send(res, 409, { error: "Администратор уже настроен. Используйте обычный вход." });
       const body = await bodyJSON(req, 5000);
-      const setupTokenHash = "9c7b5324181025bf10aa9050fdc34918fce4f34b73911a03637bb29008a90e90";
+      const setupTokenHash = "2ffa255fc06420be48bc27f3ef9d6877c65f68e8f5153e55f0801a2655acf27c";
       const suppliedTokenHash = crypto.createHash("sha256").update(String(body.token || "")).digest("hex");
       if (!safeEqual(suppliedTokenHash, setupTokenHash)) return send(res, 401, { error: "Неверный одноразовый код настройки." });
       const password = String(body.password || "");
