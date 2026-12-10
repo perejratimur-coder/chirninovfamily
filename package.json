@@ -5,10 +5,10 @@
   "description": "Семейный сайт и родословная Чирниновых — Бодонгууд",
   "scripts": {
     "start": "node --env-file=.env server.js",
-    "build": "node -e \"console.log('Netlify static files and Functions are ready')\""
+    "build": "node -e \"console.log('Vercel static site and Functions are ready')\""
   },
   "dependencies": {
-    "@netlify/blobs": "^11.1.12"
+    "@vercel/blob": "^2.2.0"
   },
   "engines": {
     "node": ">=20"
